@@ -1,0 +1,22 @@
+.intro {
+  max-width: 880px;
+  padding-top: clamp(56px, 7vw, 104px);
+  text-align: center;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem);
+  line-height: 1.7;
+  color: var(--c-ink-soft);
+  text-wrap: pretty;
+}
+
+.rail {
+  padding-top: clamp(56px, 7vw, 104px);
+}
+
+.railHead {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-bottom: clamp(28px, 3.5vw, 48px);
+  padding-inline: var(--gutter);
+  font-size: 0.875rem;
+}

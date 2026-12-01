@@ -1,0 +1,54 @@
+# Iskcon Backend (API)
+
+Node.js · Express 5 · Sequelize 6 · PostgreSQL · TypeScript. Serves the website (public, read-only) and the admin portal (JWT).
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | API with reload on change (`tsx watch`) |
+| `npm run migrate` / `migrate:down` | Apply / revert schema migrations (Umzug, tracked in `migrations`) |
+| `npm run seed` | First admin user + the website's current content (only into an empty catalog) |
+| `npm run seed -- --reset` | Wipe content tables and media, then seed again (keeps users) |
+| `npm run build` / `start` | Compile to `dist/` and run in production |
+| `npm run typecheck` | Type-check only |
+
+Seed content comes from the website: `cd ../iskcon-web && npm run export:content` writes `src/seed/content.json`.
+
+## Data model
+
+```
+categories ─┬─< subcategories            optional per category, ordered (tabs)
+            ├─< category_brands >─ brands brand tiles per category, ordered, own image
+            └─< products ─┬─< product_images >─ media   gallery, ordered, alt override
+                          └─< product_specs              ordered
+faqs        scope: site | category | product, ordered
+settings    key → JSON (site, navigation, footer, productPage)
+media       URL + size + alt + title + focal point (object storage holds the file)
+users       admin | editor
+```
+
+Every visible list has an explicit `position` set by drag-and-drop in the admin.
+Deleting is safe by design: a category with products cannot be deleted; removing a sub-category or brand
+keeps its products (unassigned); an image in use cannot be deleted (replace the file instead).
+
+## API
+
+Public (website): `GET /api/v1/public/{site,collections,products,faqs}` — only active content, in admin order.
+
+Admin (Bearer token): `/api/v1/admin/…`
+`auth/login`, `auth/me`, `auth/change-password`, `dashboard`, `revalidate`,
+`media` (upload multipart `files`, `PATCH` details/focal point, `POST :id/replace`, `DELETE`),
+`categories` (`PUT reorder`), `brands`, `products` (`PUT reorder`, `PATCH bulk`, `POST :id/duplicate`),
+`faqs`, `settings/:key`, `users` (admin only).
+
+## Media storage
+
+`STORAGE_DRIVER=s3` uses E2E Networks Object Storage through the S3 API (path-style, `public-read`, immutable cache headers).
+Uploads are rotated per EXIF, capped at 2400 px and converted to WebP before upload; only the URL and metadata go to the database.
+`STORAGE_DRIVER=local` writes to `./uploads` (served at `/uploads`) for development.
+
+## Website refresh
+
+After every write the API calls `POST {WEB_URL}/api/revalidate` with `x-revalidate-secret` (debounced 400 ms).
+The website expires its `cms` cache tag so the next page view shows the change.

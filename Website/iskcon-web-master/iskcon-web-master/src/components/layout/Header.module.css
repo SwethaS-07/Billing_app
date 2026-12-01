@@ -1,0 +1,135 @@
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: var(--header-h);
+  color: var(--c-ink);
+  background-color: var(--c-surface);
+  transition:
+    background-color 0.35s var(--ease),
+    color 0.35s var(--ease),
+    box-shadow 0.35s var(--ease);
+}
+
+.header[data-scrolled] {
+  box-shadow: 0 1px 0 var(--c-line);
+}
+
+/* Blended state over a full-bleed hero */
+.header[data-overlay] {
+  color: #fff;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Soft scrim so white type stays legible on bright frames */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -40px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.32), rgb(0 0 0 / 0));
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+
+.header[data-overlay]::before {
+  opacity: 1;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 100%;
+  padding-inline: var(--gutter);
+}
+
+.left,
+.right {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+}
+
+.right {
+  justify-content: flex-end;
+}
+
+/* right-hand icons sit flush with the right gutter */
+.right .action {
+  justify-content: flex-end;
+}
+
+/* Phone: icon positions measured from the reference header (395px wide) */
+@media (max-width: 1023px) {
+  .inner {
+    padding-inline: 18px 15px;
+  }
+
+  .left {
+    gap: 8px;
+  }
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 32px;
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+}
+
+.label {
+  display: none;
+}
+
+.desktopOnly {
+  display: none;
+}
+
+/* badge is positioned against the icon itself, so it hugs the icon's top-right corner */
+.iconWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.count {
+  position: absolute;
+  top: -6px;
+  right: -7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--c-ink);
+  color: #fff;
+  font-size: 0.625rem;
+  line-height: 16px;
+  text-align: center;
+}
+
+.header[data-overlay] .count {
+  background: #fff;
+  color: var(--c-ink);
+}
+
+@media (min-width: 1024px) {
+  .label {
+    display: inline;
+  }
+
+  .desktopOnly {
+    display: inline-flex;
+  }
+}

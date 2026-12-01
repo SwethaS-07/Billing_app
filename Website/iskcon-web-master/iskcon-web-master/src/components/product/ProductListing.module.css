@@ -1,0 +1,259 @@
+.listing {
+  position: relative;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 64px var(--gutter);
+  color: var(--c-ink-soft);
+  text-align: center;
+}
+
+/* ---------- Floating "Filter & Sort by" pill ---------- */
+
+/* Fixed to the bottom of the viewport for the whole page; fades away as the footer comes into view. */
+.dock {
+  position: fixed;
+  inset: auto 0 calc(24px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition:
+    opacity 0.4s var(--ease),
+    transform 0.4s var(--ease);
+}
+
+.dock[data-hidden] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.dock[data-hidden] .pill {
+  pointer-events: none;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  pointer-events: auto;
+  transition: transform var(--dur) var(--ease);
+}
+
+.pill:hover {
+  transform: translateY(-1px);
+}
+
+.pillCount {
+  margin-left: -4px;
+}
+
+/* ---------- Drawer content ---------- */
+
+.title {
+  font-size: 1.375rem;
+  letter-spacing: 0.01em;
+}
+
+.section {
+  border-bottom: 1px solid transparent;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 0;
+  font-size: 1.0625rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sectionHead::-webkit-details-marker {
+  display: none;
+}
+
+.summary {
+  margin-left: 10px;
+  font-size: 0.8125rem;
+  color: var(--c-muted);
+}
+
+.chevron {
+  flex: none;
+  transition: transform var(--dur) var(--ease);
+}
+
+.section[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.options {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 18px;
+  border: 0;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.option[data-disabled] {
+  color: var(--c-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Native input stays focusable/accessible; the visual mark is drawn beside it */
+.option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--c-ink);
+  transition: background-color var(--dur) var(--ease);
+}
+
+.mark[data-type="radio"] {
+  border-radius: 50%;
+}
+
+.option input:checked + .mark {
+  background: var(--c-ink);
+  box-shadow: inset 0 0 0 3px var(--c-surface);
+}
+
+.option input:focus-visible + .mark {
+  outline: 1px solid var(--c-ink);
+  outline-offset: 3px;
+}
+
+.optionLabel {
+  flex: 1;
+}
+
+.count {
+  font-size: 0.8125rem;
+  color: var(--c-muted);
+}
+
+.footer {
+  display: grid;
+  gap: 12px;
+}
+
+.clear {
+  justify-self: center;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer :global(.btn) {
+  min-height: 48px;
+  background: #000;
+  border-color: #000;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+/* ---------- Brand tiles (square images, label underneath, no gaps between tiles) ---------- */
+
+.brands {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-inline: var(--gutter);
+  margin-bottom: clamp(48px, 6vw, 104px);
+}
+
+.brands::-webkit-scrollbar {
+  display: none;
+}
+
+/* every tile is the same fixed square; none may grow or shrink */
+.brands li {
+  flex: 0 0 clamp(132px, 11.8vw, 220px);
+  min-width: 0;
+}
+
+/* flex containers drop end padding when they overflow — a spacer keeps a gutter after the last tile */
+.brands::after {
+  content: "";
+  flex: 0 0 var(--gutter);
+}
+
+.brand {
+  display: grid;
+  gap: clamp(18px, 1.6vw, 30px);
+  width: 100%;
+  text-align: center;
+  cursor: pointer;
+}
+
+.brandMedia {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--c-stone);
+}
+
+.brandMedia img {
+  object-fit: cover;
+  transition: transform 0.8s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .brand:hover .brandMedia img {
+    transform: scale(1.04);
+  }
+}
+
+.brandName {
+  justify-self: center;
+  padding-bottom: 4px;
+  border-bottom: 1px solid transparent;
+  color: var(--c-muted);
+  font-size: 1rem;
+  line-height: 1.25;
+  transition:
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.brand:hover .brandName,
+.brand[aria-pressed="true"] .brandName {
+  color: var(--c-ink);
+}
+
+.brand[aria-pressed="true"] .brandName {
+  border-bottom-color: var(--c-ink);
+}

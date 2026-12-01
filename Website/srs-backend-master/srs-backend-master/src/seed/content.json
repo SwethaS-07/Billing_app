@@ -1,0 +1,2613 @@
+{
+  "settings": {
+    "site": {
+      "name": "Shankha",
+      "legalName": "Shankha by ISKCON",
+      "tagline": "Sacred Conch & Sea Shells",
+      "description": "Hand-selected sacred conch shells (Shankha), cowries and collector sea shells from the coasts of India — prepared for puja, kirtan and heritage collections, and shipped worldwide.",
+      "homeTitle": "Shankha by ISKCON — Sacred Conch Shells, Shankha & Cowries | Shipped Worldwide",
+      "keywords": [
+        "shankha",
+        "conch shell",
+        "puja shankha",
+        "blowing conch",
+        "cowrie shells",
+        "sea shells online",
+        "ISKCON",
+        "sacred conch",
+        "buy conch shell India"
+      ],
+      "email": "care@example.com",
+      "phone": "+91 00000 00000",
+      "hours": "Monday – Saturday, 10:00 – 18:00 IST",
+      "address": {
+        "streetAddress": "Hare Krishna Hill",
+        "addressLocality": "Bengaluru",
+        "addressRegion": "Karnataka",
+        "postalCode": "560010",
+        "addressCountry": "IN"
+      },
+      "social": [
+        {
+          "name": "Instagram",
+          "href": "https://www.instagram.com/"
+        },
+        {
+          "name": "Youtube",
+          "href": "https://www.youtube.com/"
+        },
+        {
+          "name": "Facebook",
+          "href": "https://www.facebook.com/"
+        }
+      ],
+      "shipsTo": [
+        "IN",
+        "US",
+        "GB",
+        "AE",
+        "CA",
+        "AU",
+        "SG",
+        "DE",
+        "FR",
+        "NL"
+      ],
+      "defaultShareImage": {
+        "src": "/images/silver-shankha.jpg",
+        "width": 2400,
+        "height": 1234,
+        "alt": "Silver-mounted Shankha conch on a deep red background"
+      }
+    },
+    "navigation": {
+      "headerContactLabel": "Contact Us",
+      "headerContactHref": "/contact",
+      "allCreationsLabel": "All Creations",
+      "menuLinks": [
+        {
+          "href": "/our-story",
+          "label": "Our Story"
+        },
+        {
+          "href": "/faq",
+          "label": "Questions & Answers"
+        },
+        {
+          "href": "/shipping-returns",
+          "label": "Shipping & Returns"
+        },
+        {
+          "href": "/contact",
+          "label": "Contact Us"
+        }
+      ],
+      "searchSuggestions": [
+        "Shankha",
+        "Blowing conch",
+        "Cowrie",
+        "Nautilus",
+        "Silver"
+      ]
+    },
+    "footer": {
+      "columns": [
+        {
+          "title": "Help",
+          "intro": "Our Client Advisors are available by phone at +91 00000 00000 or by email.",
+          "links": [
+            {
+              "href": "/faq",
+              "label": "Questions & Answers"
+            },
+            {
+              "href": "/shipping-returns",
+              "label": "Shipping & Returns"
+            },
+            {
+              "href": "/contact",
+              "label": "Contact Us"
+            }
+          ]
+        },
+        {
+          "title": "Services",
+          "intro": "",
+          "links": [
+            {
+              "href": "/our-story#care",
+              "label": "Shell Care"
+            },
+            {
+              "href": "/our-story#gifting",
+              "label": "The Art of Gifting"
+            },
+            {
+              "href": "/contact",
+              "label": "Bespoke Requests"
+            }
+          ]
+        },
+        {
+          "title": "About",
+          "intro": "",
+          "links": [
+            {
+              "href": "/our-story",
+              "label": "Our Story"
+            },
+            {
+              "href": "/collections",
+              "label": "All Creations"
+            },
+            {
+              "href": "/collections/sacred-shankha",
+              "label": "The Sacred Shankha"
+            }
+          ]
+        }
+      ],
+      "newsletterTitle": "Email Sign-Up",
+      "newsletterText": "Be the first to hear about new arrivals, festival editions and the stories behind each shell.",
+      "copyright": "© {year} {legalName}. All rights reserved."
+    },
+    "productPage": {
+      "perks": [
+        {
+          "icon": "truck",
+          "text": "Tracked, insured delivery in India and worldwide",
+          "href": ""
+        },
+        {
+          "icon": "gift",
+          "text": "Cloth-wrapped in a signature gift box",
+          "href": ""
+        },
+        {
+          "icon": "chat",
+          "text": "Ask a Client Advisor",
+          "href": "/contact"
+        }
+      ],
+      "deliveryTitle": "Delivery & Returns",
+      "deliveryText": "Ships in 1–3 working days. India: 3–7 working days. International: 7–14 working days, tracked and insured. Unused items may be returned within 14 days. [Learn more](/shipping-returns)",
+      "naturalNote": "Each shell is natural, so size, colour and markings vary slightly from the photographs."
+    }
+  },
+  "faqs": [
+    {
+      "q": "What is a Shankha?",
+      "a": "A Shankha is a conch shell used in Hindu and Vaishnava worship. It is sounded at the start of arati, used to offer water during abhishek and kept on the altar as an emblem of Lord Vishnu, who holds the Panchajanya conch.",
+      "showOnHome": true
+    },
+    {
+      "q": "What is the difference between a puja Shankha and a blowing conch?",
+      "a": "A puja Shankha is kept on the altar and used to offer water, so its tip stays closed. A blowing conch has its tip cut and smoothed so it can be sounded like a horn during kirtan and arati.",
+      "showOnHome": true
+    },
+    {
+      "q": "Do you ship internationally?",
+      "a": "Yes. We ship from India to most countries with tracked, insured delivery. Duties and taxes are shown at checkout where available.",
+      "showOnHome": true
+    },
+    {
+      "q": "How long does delivery take?",
+      "a": "Orders within India usually arrive in 3–7 working days. International orders usually arrive in 7–14 working days, depending on customs.",
+      "showOnHome": true
+    },
+    {
+      "q": "How are fragile shells packed?",
+      "a": "Each shell is wrapped in cloth, cushioned and boxed individually, then packed in a rigid outer carton.",
+      "showOnHome": false
+    },
+    {
+      "q": "Can I return an item?",
+      "a": "Unused items in their original packaging can be returned within 14 days of delivery. One-of-a-kind heritage pieces are final sale unless they arrive damaged.",
+      "showOnHome": false
+    }
+  ],
+  "pages": [
+    {
+      "slug": "home",
+      "title": "Home",
+      "intro": "",
+      "seoTitle": "",
+      "seoDescription": "",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "data": {
+            "eyebrow": "The Sacred Shankha",
+            "title": "The Voice of the Divine",
+            "ctaLabel": "Discover the Collection",
+            "ctaHref": "/collections/sacred-shankha",
+            "image": {
+              "src": "/images/silver-shankha.jpg",
+              "width": 2400,
+              "height": 1234,
+              "alt": "Silver-mounted Shankha conch on a deep red background"
+            },
+            "portraitImage": {
+              "src": "/images/nautilus-chalice.jpg",
+              "width": 1800,
+              "height": 2400,
+              "alt": "Mother-of-pearl nautilus shell set as a gilded chalice"
+            }
+          }
+        },
+        {
+          "id": "intro",
+          "type": "intro",
+          "data": {
+            "text": "Shankha by ISKCON offers hand-selected conch shells, cowries and collector sea shells from the coasts of India — prepared for puja, kirtan and heritage collections, and shipped to devotees and collectors worldwide."
+          }
+        },
+        {
+          "id": "grid",
+          "type": "categoryGrid",
+          "data": {
+            "title": "Explore a Selection of Sacred Creations",
+            "categorySlugs": []
+          }
+        },
+        {
+          "id": "ed-heritage",
+          "type": "editorial",
+          "data": {
+            "eyebrow": "Heritage Mounted",
+            "title": "Silver, Gilt & Inlay",
+            "text": "Natural conches dressed by traditional metalsmiths — made to be displayed, gifted and passed down.",
+            "ctaLabel": "Discover the Pieces",
+            "ctaHref": "/collections/heritage-mounted",
+            "image": {
+              "src": "/images/ornate-ritual-conch.jpg",
+              "width": 2100,
+              "height": 1639,
+              "alt": "Ritual conch inlaid with coral and turquoise, with silk tassels"
+            },
+            "overlay": true
+          }
+        },
+        {
+          "id": "new",
+          "type": "productRail",
+          "data": {
+            "title": "New Arrivals",
+            "linkLabel": "View all",
+            "linkHref": "/collections",
+            "source": "new",
+            "categorySlug": null,
+            "productSlugs": [],
+            "limit": 8
+          }
+        },
+        {
+          "id": "duo",
+          "type": "duo",
+          "data": {
+            "items": [
+              {
+                "title": "Blowing Conch",
+                "ctaLabel": "Shop the Voices of Kirtan",
+                "ctaHref": "/collections/blowing-conch",
+                "image": {
+                  "src": "/images/carved-ritual-conch.jpg",
+                  "width": 1387,
+                  "height": 2400,
+                  "alt": "Upright conch carved with fine relief patterns"
+                }
+              },
+              {
+                "title": "Cowrie",
+                "ctaLabel": "Shop Cowrie",
+                "ctaHref": "/collections/cowrie",
+                "image": {
+                  "src": "/images/tiger-cowrie.jpg",
+                  "width": 1792,
+                  "height": 1371,
+                  "alt": "Tiger cowrie shell mounted on silver feet"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "ed-collector",
+          "type": "editorial",
+          "data": {
+            "eyebrow": "Collector Shells",
+            "title": "Rare Forms from the Sea",
+            "text": "Nautilus, spider conch and sundial — natural specimens chosen for form, pattern and colour.",
+            "ctaLabel": "Explore Collector Shells",
+            "ctaHref": "/collections/collector-shells",
+            "image": {
+              "src": "/images/murex-velvet.jpg",
+              "width": 2400,
+              "height": 1800,
+              "alt": "Spider conch shell resting on blue velvet"
+            },
+            "overlay": false
+          }
+        },
+        {
+          "id": "services",
+          "type": "services",
+          "data": {
+            "title": "Shankha Services",
+            "items": [
+              {
+                "title": "Worldwide Delivery",
+                "text": "Tracked, insured shipping from India to devotees and collectors around the world.",
+                "ctaLabel": "Delivery Information",
+                "ctaHref": "/shipping-returns",
+                "image": {
+                  "src": "/images/sand-cockle.jpg",
+                  "width": 2400,
+                  "height": 1754,
+                  "alt": "A single white cockle shell on sand casting a soft shadow"
+                }
+              },
+              {
+                "title": "The Art of Gifting",
+                "text": "Every shell arrives cloth-wrapped in a signature box, ready to be offered.",
+                "ctaLabel": "Discover Gifting",
+                "ctaHref": "/our-story#gifting",
+                "image": {
+                  "src": "/images/puja-shankha.jpg",
+                  "width": 2400,
+                  "height": 1600,
+                  "alt": "Puja Shankha with an engraved dark metal band"
+                }
+              },
+              {
+                "title": "Client Advisors",
+                "text": "Guidance on choosing a Shankha for puja, kirtan or collection, by phone or email.",
+                "ctaLabel": "Contact Us",
+                "ctaHref": "/contact",
+                "image": {
+                  "src": "/images/lotus-shankha.jpg",
+                  "width": 2400,
+                  "height": 1548,
+                  "alt": "White Shankha conch hand-carved with a lotus motif"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "data": {
+            "title": "Questions & Answers",
+            "limit": 4
+          }
+        }
+      ]
+    },
+    {
+      "slug": "our-story",
+      "title": "Our Story",
+      "intro": "Shankha by ISKCON brings the sacred conch from the shores of India to altars around the world.",
+      "seoTitle": "Our Story — The Sacred Shankha",
+      "seoDescription": "Why the conch matters in Vaishnava worship, how each shell is selected and prepared, how to care for it, and how it is gifted.",
+      "sections": [
+        {
+          "id": "shankha",
+          "type": "richText",
+          "data": {
+            "heading": "The Shankha in worship",
+            "anchor": "shankha",
+            "body": "In Vaishnava tradition the conch is one of the four emblems held by Lord Vishnu. Lord Krishna sounded His conch, Panchajanya, at the start of the Bhagavad-gita's battle at Kurukshetra. In temples and homes the Shankha is sounded to open arati, used to offer water during abhishek and kept on the altar.",
+            "image": {
+              "src": "/images/lotus-shankha.jpg",
+              "width": 2400,
+              "height": 1548,
+              "alt": "White Shankha conch hand-carved with a lotus motif"
+            },
+            "imagePosition": "top"
+          }
+        },
+        {
+          "id": "selection",
+          "type": "richText",
+          "data": {
+            "heading": "Selection and preparation",
+            "anchor": "selection",
+            "body": "Every shell is examined by hand for form, weight, finish and — for blowing conches — tone. Blowing conches are cut and smoothed at the tip; puja conches are left closed. Each piece is cleaned, photographed and documented before it is offered for sale.",
+            "image": null,
+            "imagePosition": "top"
+          }
+        },
+        {
+          "id": "care",
+          "type": "richText",
+          "data": {
+            "heading": "Shell care",
+            "anchor": "care",
+            "body": "- Rinse with clean water after use; avoid soaps and detergents.\n- Dry mouth-down on a soft cloth before returning it to its stand.\n- Keep away from long direct sun and sudden temperature changes.\n- Polish silver mounts with a dry silver cloth only.",
+            "image": null,
+            "imagePosition": "top"
+          }
+        },
+        {
+          "id": "gifting",
+          "type": "richText",
+          "data": {
+            "heading": "The art of gifting",
+            "anchor": "gifting",
+            "body": "Each shell is wrapped in cloth and placed in a signature box with a care card, ready to be offered. For a personal message or a bespoke request, [contact a Client Advisor](/contact).",
+            "image": null,
+            "imagePosition": "top"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "shipping-returns",
+      "title": "Shipping & Returns",
+      "intro": "",
+      "seoTitle": "Shipping & Returns — Worldwide Delivery",
+      "seoDescription": "Orders ship from India in 1–3 working days. India delivery takes 3–7 working days; international delivery takes 7–14 working days, tracked and insured. Returns within 14 days.",
+      "sections": [
+        {
+          "id": "shipping",
+          "type": "richText",
+          "data": {
+            "heading": "Shipping",
+            "anchor": "shipping",
+            "body": "- Orders are prepared and dispatched from India within 1–3 working days.\n- India: delivery in 3–7 working days.\n- International: delivery in 7–14 working days, depending on customs.\n- Every parcel is tracked and insured. A tracking link is emailed at dispatch.",
+            "image": null,
+            "imagePosition": "top"
+          }
+        },
+        {
+          "id": "duties",
+          "type": "richText",
+          "data": {
+            "heading": "Duties & taxes",
+            "anchor": "duties",
+            "body": "International orders may be subject to import duties and taxes set by the destination country. Where available these are shown at checkout; otherwise they are collected by the carrier on delivery.",
+            "image": null,
+            "imagePosition": "top"
+          }
+        },
+        {
+          "id": "packing",
+          "type": "richText",
+          "data": {
+            "heading": "Packing",
+            "anchor": "packing",
+            "body": "Each shell is cloth-wrapped, cushioned and boxed individually inside a rigid outer carton.",
+            "image": null,
+            "imagePosition": "top"
+          }
+        },
+        {
+          "id": "returns",
+          "type": "richText",
+          "data": {
+            "heading": "Returns",
+            "anchor": "returns",
+            "body": "Unused items in original packaging can be returned within 14 days of delivery. One-of-a-kind heritage pieces are final sale unless they arrive damaged. To start a return, [contact us](/contact) with your order number.",
+            "image": null,
+            "imagePosition": "top"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "faq",
+      "title": "Questions & Answers",
+      "intro": "Clear answers about our shells, delivery and care.",
+      "seoTitle": "Questions & Answers — Shankha, Shipping & Care",
+      "seoDescription": "Answers about the Shankha, the difference between puja and blowing conches, international shipping, delivery times, packing and returns.",
+      "sections": [
+        {
+          "id": "faqs",
+          "type": "faqList",
+          "data": {
+            "title": ""
+          }
+        }
+      ]
+    },
+    {
+      "slug": "contact",
+      "title": "Contact Us",
+      "intro": "Our Client Advisors will help you choose a shell, track an order or arrange a bespoke request.",
+      "seoTitle": "Contact Us — Client Advisors",
+      "seoDescription": "Speak with a Client Advisor about choosing a Shankha, orders, delivery or bespoke requests.",
+      "sections": [
+        {
+          "id": "contact",
+          "type": "contact",
+          "data": {
+            "title": ""
+          }
+        }
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "slug": "womens-chains",
+      "name": "Women's Chains",
+      "tagline": "Gold, silver and shell",
+      "description": "Chains for everyday wear and for the altar — gold and silver links finished with Shankha and cowrie charms, and natural shell strands strung by hand.",
+      "image": {
+        "src": "/images/gold-chain.jpg",
+        "width": 1920,
+        "height": 1440,
+        "alt": "Two twisted gold chains on a pale grey ground"
+      },
+      "subcategories": [
+        {
+          "slug": "gold-chains",
+          "name": "Gold Chains"
+        },
+        {
+          "slug": "silver-chains",
+          "name": "Silver Chains"
+        },
+        {
+          "slug": "shell-chains",
+          "name": "Shell Chains"
+        }
+      ],
+      "brands": [
+        {
+          "slug": "valampuri",
+          "name": "Valampuri",
+          "image": {
+            "src": "/images/shell-pendant-necklace.jpg",
+            "width": 1920,
+            "height": 1077,
+            "alt": "Fine necklace strung with small shell pendants"
+          }
+        },
+        {
+          "slug": "lakshmi",
+          "name": "Lakshmi",
+          "image": {
+            "src": "/images/gold-chain.jpg",
+            "width": 1920,
+            "height": 1440,
+            "alt": "Two twisted gold chains on a pale grey ground"
+          }
+        },
+        {
+          "slug": "cowrie",
+          "name": "Cowrie",
+          "image": {
+            "src": "/images/amber-cowrie.jpg",
+            "width": 2000,
+            "height": 1708,
+            "alt": "Seven amber-toned cowrie shells on a pale ground"
+          }
+        },
+        {
+          "slug": "kanthi",
+          "name": "Kanthi",
+          "image": {
+            "src": "/images/shell-necklace.jpg",
+            "width": 1920,
+            "height": 1359,
+            "alt": "Collar necklace of graduated shell plaques"
+          }
+        }
+      ],
+      "guide": {
+        "intro": "Our women's chains pair fine metalwork with the sacred forms of the sea. Gold and silver links are finished with small Shankha and cowrie charms, and natural shell strands are strung by hand — pieces light enough to wear every day and meaningful enough to wear to the temple.",
+        "faqs": [
+          {
+            "q": "What types of chains are available for women?",
+            "a": "Choose from [gold chains](/collections/womens-chains/gold-chains) in twisted and charm styles, [silver chains](/collections/womens-chains/silver-chains) set with cowries, and hand-strung [shell chains](/collections/womens-chains/shell-chains) in the style of a kanthi. Each can be worn alone or layered with a [pendant](/collections/womens-pendants)."
+          },
+          {
+            "q": "What is a Valampuri charm?",
+            "a": "Valampuri is a right-turning conch — rare in nature and traditionally associated with Lakshmi and Vishnu. Our Valampuri chains carry small charms cut from or modelled on this shell, so its meaning can be worn close."
+          },
+          {
+            "q": "How do I care for a shell or cowrie chain?",
+            "a": "Keep it away from perfume, soap and long contact with water, and wipe it with a soft dry cloth after wearing. Store it flat or hung, apart from other jewellery, so the shell does not scratch."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "womens-rings",
+      "name": "Women's Rings",
+      "tagline": "Signets, inlay and shell",
+      "description": "Rings in gold and silver, set with conch shell, navaratna stones or engraved signets. Each ring is made to order in your size.",
+      "image": {
+        "src": "/images/gold-ring.jpg",
+        "width": 1920,
+        "height": 1920,
+        "alt": "Gold signet ring with an engraved face"
+      },
+      "subcategories": [
+        {
+          "slug": "gold-rings",
+          "name": "Gold Rings"
+        },
+        {
+          "slug": "silver-rings",
+          "name": "Silver Rings"
+        },
+        {
+          "slug": "shell-rings",
+          "name": "Shell Rings"
+        }
+      ],
+      "brands": [
+        {
+          "slug": "lakshmi",
+          "name": "Lakshmi",
+          "image": {
+            "src": "/images/gold-ring.jpg",
+            "width": 1920,
+            "height": 1920,
+            "alt": "Gold signet ring with an engraved face"
+          }
+        },
+        {
+          "slug": "navaratna",
+          "name": "Navaratna",
+          "image": {
+            "src": "/images/inlay-ring.jpg",
+            "width": 1561,
+            "height": 1347,
+            "alt": "Silver ring with coloured stone inlay"
+          }
+        },
+        {
+          "slug": "valampuri",
+          "name": "Valampuri",
+          "image": {
+            "src": "/images/pearl-whelk.jpg",
+            "width": 2400,
+            "height": 1128,
+            "alt": "Pearl-white whelk shell on dark sand"
+          }
+        }
+      ],
+      "guide": {
+        "intro": "Rings in gold and silver, set with natural conch shell, navaratna stones or engraved signets. Every ring is made to order in your size, so it arrives ready to wear.",
+        "faqs": [
+          {
+            "q": "Which ring styles can I choose from?",
+            "a": "Engraved [gold rings](/collections/womens-rings/gold-rings) such as the Lakshmi signet, [silver rings](/collections/womens-rings/silver-rings) with navaratna inlay, and smooth [shell rings](/collections/womens-rings/shell-rings) cut from a single piece of conch."
+          },
+          {
+            "q": "What is a navaratna ring?",
+            "a": "Navaratna means \"nine gems\". A navaratna ring sets nine stones — traditionally ruby, pearl, coral, emerald, yellow sapphire, diamond, blue sapphire, hessonite and cat's eye — each linked to one of the nine celestial bodies."
+          },
+          {
+            "q": "How do I find my ring size?",
+            "a": "Measure the inside diameter of a ring that already fits, or ask a [Client Advisor](/contact) for a printable sizer. Rings are made to order, so please check your size before placing an order."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "womens-bangles",
+      "name": "Women's Bangles",
+      "tagline": "Shakha, pola and gold-capped",
+      "description": "Shakha bangles are cut from a single conch shell and worn in pairs, often with the red pola. Gold-capped pieces add a hand-chased gold band to the natural shell.",
+      "image": {
+        "src": "/images/shell-bracelet.jpg",
+        "width": 1920,
+        "height": 1280,
+        "alt": "Carved white conch shell bangle on a stand"
+      },
+      "subcategories": [
+        {
+          "slug": "shakha",
+          "name": "Shakha"
+        },
+        {
+          "slug": "gold-capped",
+          "name": "Gold-Capped"
+        }
+      ],
+      "brands": [
+        {
+          "slug": "shakha-pola",
+          "name": "Shakha Pola",
+          "image": {
+            "src": "/images/shell-bracelet.jpg",
+            "width": 1920,
+            "height": 1280,
+            "alt": "Carved white conch shell bangle on a stand"
+          }
+        },
+        {
+          "slug": "lakshmi",
+          "name": "Lakshmi",
+          "image": {
+            "src": "/images/gold-chain.jpg",
+            "width": 1920,
+            "height": 1440,
+            "alt": "Two twisted gold chains on a pale grey ground"
+          }
+        },
+        {
+          "slug": "valampuri",
+          "name": "Valampuri",
+          "image": {
+            "src": "/images/lotus-shankha.jpg",
+            "width": 2400,
+            "height": 1548,
+            "alt": "White Shankha conch hand-carved with a lotus motif"
+          }
+        }
+      ],
+      "guide": {
+        "intro": "Shakha bangles are cut from a single conch shell and polished by hand. Worn in pairs — often with the red pola — they are a symbol of marriage in Bengal, and are equally loved simply for their soft, luminous white.",
+        "faqs": [
+          {
+            "q": "What is the difference between shakha and gold-capped bangles?",
+            "a": "Classic [shakha](/collections/womens-bangles/shakha) bangles are pure, natural shell, sometimes carved with a lotus band. [Gold-capped](/collections/womens-bangles/gold-capped) bangles add a hand-chased gold band at the joins, for ceremonies and festivals."
+          },
+          {
+            "q": "How do I choose my bangle size?",
+            "a": "Bangle sizes such as 2.4, 2.6 and 2.8 refer to the inner diameter in inches. Measure across the widest part of your hand with your fingers held together, or compare with a bangle that already fits."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "womens-earrings",
+      "name": "Women's Earrings",
+      "tagline": "Jhumka, drops and studs",
+      "description": "Earrings in gold, shell and cowrie — from temple-style jhumkas to light shell studs for daily wear.",
+      "image": {
+        "src": "/images/gold-earrings.jpg",
+        "width": 1920,
+        "height": 1280,
+        "alt": "Pair of gold drop earrings with leaf pendants"
+      },
+      "subcategories": [
+        {
+          "slug": "jhumka",
+          "name": "Jhumka"
+        },
+        {
+          "slug": "drops",
+          "name": "Drops"
+        },
+        {
+          "slug": "studs",
+          "name": "Studs"
+        }
+      ],
+      "brands": [
+        {
+          "slug": "lakshmi",
+          "name": "Lakshmi",
+          "image": {
+            "src": "/images/gold-earrings.jpg",
+            "width": 1920,
+            "height": 1280,
+            "alt": "Pair of gold drop earrings with leaf pendants"
+          }
+        },
+        {
+          "slug": "cowrie",
+          "name": "Cowrie",
+          "image": {
+            "src": "/images/amber-cowrie.jpg",
+            "width": 2000,
+            "height": 1708,
+            "alt": "Seven amber-toned cowrie shells on a pale ground"
+          }
+        },
+        {
+          "slug": "moti",
+          "name": "Moti",
+          "image": {
+            "src": "/images/pearl-whelk.jpg",
+            "width": 2400,
+            "height": 1128,
+            "alt": "Pearl-white whelk shell on dark sand"
+          }
+        }
+      ],
+      "guide": {
+        "intro": "Earrings in gold, shell and cowrie — from temple-style jhumkas for weddings and festivals to light shell studs for every day.",
+        "faqs": [
+          {
+            "q": "Which earring styles are available?",
+            "a": "Traditional [jhumkas](/collections/womens-earrings/jhumka) with granulated domes, cowrie [drops](/collections/womens-earrings/drops) on silver hooks, and small pearl-white shell [studs](/collections/womens-earrings/studs)."
+          },
+          {
+            "q": "Are the earrings suitable for sensitive ears?",
+            "a": "Hooks and posts are made in sterling silver or gold. If you have a known metal allergy, ask a [Client Advisor](/contact) before ordering."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "womens-necklaces",
+      "name": "Women's Necklaces",
+      "tagline": "Collars and beaded strands",
+      "description": "Statement collars of graduated shell and finely beaded strands with Shankha and cowrie drops.",
+      "image": {
+        "src": "/images/shell-necklace.jpg",
+        "width": 1920,
+        "height": 1359,
+        "alt": "Collar necklace of graduated shell plaques"
+      },
+      "subcategories": [
+        {
+          "slug": "collars",
+          "name": "Collars"
+        },
+        {
+          "slug": "beaded",
+          "name": "Beaded"
+        }
+      ],
+      "brands": [
+        {
+          "slug": "kanthi",
+          "name": "Kanthi",
+          "image": {
+            "src": "/images/shell-necklace.jpg",
+            "width": 1920,
+            "height": 1359,
+            "alt": "Collar necklace of graduated shell plaques"
+          }
+        },
+        {
+          "slug": "valampuri",
+          "name": "Valampuri",
+          "image": {
+            "src": "/images/shell-pendant-necklace.jpg",
+            "width": 1920,
+            "height": 1077,
+            "alt": "Fine necklace strung with small shell pendants"
+          }
+        },
+        {
+          "slug": "cowrie",
+          "name": "Cowrie",
+          "image": {
+            "src": "/images/cowrie-collection.jpg",
+            "width": 2400,
+            "height": 1376,
+            "alt": "A tray of natural cowrie shells"
+          }
+        }
+      ],
+      "guide": {
+        "intro": "Necklaces that let the shell take centre stage — statement collars of graduated shell plaques and finely beaded strands with Shankha and cowrie drops.",
+        "faqs": [
+          {
+            "q": "Collar or beaded — which should I choose?",
+            "a": "A [collar](/collections/womens-necklaces/collars) sits flat at the base of the neck and suits open necklines and occasions. A [beaded](/collections/womens-necklaces/beaded) strand is lighter and longer, easy to wear daily or layer with a [chain](/collections/womens-chains)."
+          },
+          {
+            "q": "Why are cowries used in jewellery?",
+            "a": "Cowries were once used as currency across the Indian Ocean and have long been associated with prosperity and protection. Today they remain a popular, natural material for necklaces and earrings."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "womens-pendants",
+      "name": "Women's Pendants",
+      "tagline": "Small emblems to keep close",
+      "description": "Pendants in gold, silver and natural shell — the Shankha, Lakshmi and Panchajanya emblems, sized to wear every day.",
+      "image": {
+        "src": "/images/gold-pendant.jpg",
+        "width": 1412,
+        "height": 1816,
+        "alt": "Granulated gold bead pendant"
+      },
+      "subcategories": [
+        {
+          "slug": "gold-pendants",
+          "name": "Gold Pendants"
+        },
+        {
+          "slug": "shell-pendants",
+          "name": "Shell Pendants"
+        }
+      ],
+      "brands": [
+        {
+          "slug": "lakshmi",
+          "name": "Lakshmi",
+          "image": {
+            "src": "/images/gold-pendant.jpg",
+            "width": 1412,
+            "height": 1816,
+            "alt": "Granulated gold bead pendant"
+          }
+        },
+        {
+          "slug": "valampuri",
+          "name": "Valampuri",
+          "image": {
+            "src": "/images/lotus-shankha.jpg",
+            "width": 2400,
+            "height": 1548,
+            "alt": "White Shankha conch hand-carved with a lotus motif"
+          }
+        },
+        {
+          "slug": "panchajanya",
+          "name": "Panchajanya",
+          "image": {
+            "src": "/images/silver-shankha.jpg",
+            "width": 2400,
+            "height": 1234,
+            "alt": "Silver-mounted Shankha conch on a deep red background"
+          }
+        }
+      ],
+      "guide": {
+        "intro": "Small emblems to keep close: pendants in gold, silver and natural shell, carrying the forms of the Shankha, Lakshmi and Panchajanya.",
+        "faqs": [
+          {
+            "q": "What pendants are available?",
+            "a": "Granulated [gold pendants](/collections/womens-pendants/gold-pendants), and [shell pendants](/collections/womens-pendants/shell-pendants) such as a miniature Valampuri Shankha or a conch set in silver. All pendants are sized to wear on one of our [chains](/collections/womens-chains)."
+          },
+          {
+            "q": "What does the Panchajanya represent?",
+            "a": "Panchajanya is the conch of Lord Krishna, sounded at the start of the battle of Kurukshetra in the Bhagavad Gita. A Panchajanya pendant is worn as a reminder of His protection."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "mens-rings",
+      "name": "Men's Rings",
+      "tagline": "Silver and gold signets",
+      "description": "Heavier signets and navaratna rings in silver and gold, made to order in your size.",
+      "image": {
+        "src": "/images/inlay-ring.jpg",
+        "width": 1561,
+        "height": 1347,
+        "alt": "Silver ring with coloured stone inlay"
+      },
+      "subcategories": [
+        {
+          "slug": "silver-rings",
+          "name": "Silver Rings"
+        },
+        {
+          "slug": "gold-rings",
+          "name": "Gold Rings"
+        }
+      ],
+      "brands": [
+        {
+          "slug": "navaratna",
+          "name": "Navaratna",
+          "image": {
+            "src": "/images/inlay-ring.jpg",
+            "width": 1561,
+            "height": 1347,
+            "alt": "Silver ring with coloured stone inlay"
+          }
+        },
+        {
+          "slug": "panchajanya",
+          "name": "Panchajanya",
+          "image": {
+            "src": "/images/gold-ring.jpg",
+            "width": 1920,
+            "height": 1920,
+            "alt": "Gold signet ring with an engraved face"
+          }
+        }
+      ],
+      "guide": {
+        "intro": "Heavier signets and navaratna rings in silver and gold, made to order in your size.",
+        "faqs": [
+          {
+            "q": "Which men's rings are available?",
+            "a": "Choose a [silver ring](/collections/mens-rings/silver-rings) with navaratna inlay, or a [gold ring](/collections/mens-rings/gold-rings) such as the signet engraved with the Panchajanya conch."
+          },
+          {
+            "q": "Can a ring be resized later?",
+            "a": "Silver and gold signets can usually be resized by one or two sizes. Inlaid rings are harder to alter, so please confirm your size first. A [Client Advisor](/contact) can help."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "sacred-shankha",
+      "name": "Sacred Shankha",
+      "tagline": "For the altar and daily puja",
+      "description": "A Shankha is a conch shell used in Hindu and Vaishnava worship. It is sounded at the start of arati, used to offer water and kept on the altar as an emblem of Lord Vishnu. Each piece in this collection is chosen for its form, sound and natural finish.",
+      "image": {
+        "src": "/images/lotus-shankha.jpg",
+        "width": 2400,
+        "height": 1548,
+        "alt": "White Shankha conch hand-carved with a lotus motif"
+      },
+      "subcategories": [
+        {
+          "slug": "puja-shankha",
+          "name": "Puja Shankha"
+        },
+        {
+          "slug": "altar-shankha",
+          "name": "Altar Shankha"
+        }
+      ],
+      "brands": [
+        {
+          "slug": "valampuri",
+          "name": "Valampuri",
+          "image": {
+            "src": "/images/lotus-shankha.jpg",
+            "width": 2400,
+            "height": 1548,
+            "alt": "White Shankha conch hand-carved with a lotus motif"
+          }
+        },
+        {
+          "slug": "idampuri",
+          "name": "Idampuri",
+          "image": {
+            "src": "/images/puja-shankha.jpg",
+            "width": 2400,
+            "height": 1600,
+            "alt": "Puja Shankha with an engraved dark metal band"
+          }
+        },
+        {
+          "slug": "panchajanya",
+          "name": "Panchajanya",
+          "image": {
+            "src": "/images/silver-shankha.jpg",
+            "width": 2400,
+            "height": 1234,
+            "alt": "Silver-mounted Shankha conch on a deep red background"
+          }
+        },
+        {
+          "slug": "lakshmi",
+          "name": "Lakshmi",
+          "image": {
+            "src": "/images/gilded-conch.jpg",
+            "width": 2400,
+            "height": 1504,
+            "alt": "Conch set in a gilded mount with jewelled dragon relief"
+          }
+        },
+        {
+          "slug": "moti",
+          "name": "Moti",
+          "image": {
+            "src": "/images/pearl-whelk.jpg",
+            "width": 2400,
+            "height": 1128,
+            "alt": "Pearl-white whelk shell on dark sand"
+          }
+        }
+      ],
+      "guide": {
+        "intro": "The Shankha is sounded at the start of arati, used to offer water during abhishek and kept on the altar as an emblem of Lord Vishnu. Each Shankha in this collection is chosen for its form, sound and natural finish, and arrives ready for worship.",
+        "faqs": [
+          {
+            "q": "What is the difference between a Valampuri and an Idampuri Shankha?",
+            "a": "It is the direction of the spiral. A Valampuri Shankha opens to the right — rare in nature and traditionally kept on the altar for Lakshmi and Vishnu. An Idampuri Shankha opens to the left, is far more common, and is the conch most often used for daily puja."
+          },
+          {
+            "q": "Which Shankha should I choose for my altar?",
+            "a": "For daily abhishek and offering water, a smaller [Puja Shankha](/collections/sacred-shankha/puja-shankha) is easiest to handle. For a centrepiece kept on a stand, choose a larger [Altar Shankha](/collections/sacred-shankha/altar-shankha). If you want to sound the conch in kirtan, see [Blowing Conch](/collections/blowing-conch)."
+          },
+          {
+            "q": "How do I care for a Shankha?",
+            "a": "Rinse it with clean water after use and dry it fully, mouth-down, on a soft cloth. Avoid detergents and long sun exposure, and store it on its stand or wrapped in cloth."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "blowing-conch",
+      "name": "Blowing Conch",
+      "tagline": "Resonant voices for kirtan",
+      "description": "Blowing conches are cut and finished at the tip so they can be sounded like a horn. They are used to open kirtan, temple arati and festivals. Larger, heavier shells give a deeper and longer tone.",
+      "image": {
+        "src": "/images/carved-ritual-conch.jpg",
+        "width": 1387,
+        "height": 2400,
+        "alt": "Upright conch carved with fine relief patterns"
+      },
+      "brands": [
+        {
+          "slug": "panchajanya",
+          "name": "Panchajanya",
+          "image": {
+            "src": "/images/trumpet-shell.jpg",
+            "width": 2400,
+            "height": 1600,
+            "alt": "Natural trumpet conch shell in warm light"
+          }
+        },
+        {
+          "slug": "devadatta",
+          "name": "Devadatta",
+          "image": {
+            "src": "/images/carved-ritual-conch.jpg",
+            "width": 1387,
+            "height": 2400,
+            "alt": "Upright conch carved with fine relief patterns"
+          }
+        }
+      ],
+      "guide": {
+        "intro": "Blowing conches are cut and finished at the tip so they can be sounded like a horn — used to open kirtan, temple arati and festivals. Larger, heavier shells give a deeper and longer tone.",
+        "faqs": [
+          {
+            "q": "What do the names Panchajanya and Devadatta mean?",
+            "a": "In the Bhagavad Gita, Lord Krishna sounds the Panchajanya and Arjuna sounds the Devadatta. Our conches carry these names to mark their size and voice: the Panchajanya is the deeper, fuller conch, the Devadatta the brighter."
+          },
+          {
+            "q": "Is it hard to learn to blow a conch?",
+            "a": "Most people produce a steady tone within a few days. Press the tip firmly against closed, buzzing lips — as with a trumpet — and blow steadily from the diaphragm."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "heritage-mounted",
+      "name": "Heritage Mounted",
+      "tagline": "Silver, gilt and inlay",
+      "description": "Heritage mounted conches pair a natural shell with hand-worked silver, gilt or stone inlay by traditional metalsmiths. They are made to be displayed, gifted and passed down.",
+      "image": {
+        "src": "/images/silver-shankha.jpg",
+        "width": 2400,
+        "height": 1234,
+        "alt": "Silver-mounted Shankha conch on a deep red background"
+      },
+      "guide": {
+        "intro": "Natural conches dressed by traditional metalsmiths in hand-chased silver, gilt and stone inlay — made to be displayed, gifted and passed down.",
+        "faqs": [
+          {
+            "q": "How are heritage mounted conches made?",
+            "a": "A natural shell is chosen first, then a mount is shaped around it by hand and worked in repoussé, chasing or inlay. Because each mount is fitted to one shell, no two pieces are identical."
+          },
+          {
+            "q": "Can a mounted conch be used in worship?",
+            "a": "Yes, though most are kept for display. For daily puja, a lighter [Sacred Shankha](/collections/sacred-shankha) is easier to handle."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "cowrie",
+      "name": "Cowrie",
+      "tagline": "Small shells, ancient meaning",
+      "description": "Cowrie shells are small, glossy sea shells once used as currency across the Indian Ocean. Today they are used in worship, jewellery and decoration. Sets are sorted by size and colour.",
+      "image": {
+        "src": "/images/cowrie-collection.jpg",
+        "width": 2400,
+        "height": 1376,
+        "alt": "A tray of natural cowrie shells"
+      },
+      "subcategories": [
+        {
+          "slug": "sets",
+          "name": "Sets"
+        },
+        {
+          "slug": "mounted",
+          "name": "Mounted"
+        }
+      ],
+      "guide": {
+        "intro": "Small, glossy shells once used as currency across the Indian Ocean. Today cowries are used in worship, jewellery and decoration, and our sets are sorted by size and colour.",
+        "faqs": [
+          {
+            "q": "Which cowries are available?",
+            "a": "Counted [sets](/collections/cowrie/sets) — including sets of 108 for puja and mala-making — and single [mounted](/collections/cowrie/mounted) cowries on silver feet for display. Cowrie jewellery is in [women's chains](/collections/womens-chains) and [earrings](/collections/womens-earrings)."
+          },
+          {
+            "q": "Why sets of 108?",
+            "a": "108 is a sacred number in Vedic tradition — a japa mala has 108 beads — so cowries are often counted in 108s for offerings and counting rounds."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "collector-shells",
+      "name": "Collector Shells",
+      "tagline": "Rare forms from the sea",
+      "description": "Collector shells are natural specimens chosen for rare form, pattern or colour — from spider conches to nautilus. Each is cleaned, documented and shipped with care.",
+      "image": {
+        "src": "/images/nautilus-chalice.jpg",
+        "width": 1800,
+        "height": 2400,
+        "alt": "Mother-of-pearl nautilus shell set as a gilded chalice"
+      },
+      "guide": {
+        "intro": "Natural specimens chosen for rare form, pattern or colour — from spider conches and murex to the nautilus. Each is cleaned, documented and shipped with care.",
+        "faqs": [
+          {
+            "q": "Are collector shells ethically sourced?",
+            "a": "Our shells are bought from established traders and are not taken live for this collection. Ask a [Client Advisor](/contact) for the details recorded for any specimen."
+          },
+          {
+            "q": "How should I display a collector shell?",
+            "a": "Keep it out of direct sunlight, which fades colour, and dust it with a soft brush. A small stand or a glass case protects fragile spines."
+          }
+        ]
+      }
+    }
+  ],
+  "products": [
+    {
+      "slug": "silver-mounted-shankha",
+      "sku": "SHK-HM-001",
+      "name": "Silver-Mounted Shankha",
+      "collection": "heritage-mounted",
+      "price": 125000,
+      "shortDescription": "Natural conch with a hand-chased silver mount and suspension ring.",
+      "description": "A natural conch shell fitted with a hand-chased silver mount, worked in floral repoussé by metalsmiths. The mount wraps the spire and ends in a suspension ring, so the piece can be displayed upright or on its side.",
+      "images": [
+        {
+          "src": "/images/silver-shankha.jpg",
+          "width": 2400,
+          "height": 1234,
+          "alt": "Silver-mounted Shankha conch on a deep red background"
+        },
+        {
+          "src": "/images/puja-shankha.jpg",
+          "width": 2400,
+          "height": 1600,
+          "alt": "Puja Shankha with an engraved dark metal band"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 24 cm"
+        },
+        {
+          "label": "Mount",
+          "value": "Silver, hand-chased"
+        },
+        {
+          "label": "Finish",
+          "value": "Natural, hand-polished"
+        },
+        {
+          "label": "Includes",
+          "value": "Fitted case and care card"
+        }
+      ],
+      "inStock": true,
+      "isNew": true,
+      "faqs": [
+        {
+          "q": "How do I care for a Shankha?",
+          "a": "Rinse with clean water after use and dry it fully, mouth-down, on a soft cloth. Avoid detergents and long sun exposure. Store it on its stand or wrapped in cloth."
+        },
+        {
+          "q": "Can this Shankha be used for daily puja?",
+          "a": "Yes. It can be kept on the altar, used to offer water during abhishek and placed on a stand when not in use."
+        }
+      ]
+    },
+    {
+      "slug": "lotus-carved-puja-shankha",
+      "sku": "SHK-SS-002",
+      "name": "Lotus-Carved Puja Shankha",
+      "collection": "sacred-shankha",
+      "subcategory": "puja-shankha",
+      "brand": "valampuri",
+      "price": 8900,
+      "shortDescription": "White Shankha hand-carved with a lotus and banded rings.",
+      "description": "A white Shankha hand-carved with an eight-petal lotus at its centre and fine banded rings along the body. The lotus is an emblem of purity and of Lord Vishnu — a fitting piece for the home altar.",
+      "images": [
+        {
+          "src": "/images/lotus-shankha.jpg",
+          "width": 2400,
+          "height": 1548,
+          "alt": "White Shankha conch hand-carved with a lotus motif"
+        },
+        {
+          "src": "/images/puja-shankha.jpg",
+          "width": 2400,
+          "height": 1600,
+          "alt": "Puja Shankha with an engraved dark metal band"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 15 cm"
+        },
+        {
+          "label": "Carving",
+          "value": "Hand-carved lotus"
+        },
+        {
+          "label": "Use",
+          "value": "Altar, abhishek"
+        }
+      ],
+      "inStock": true,
+      "isNew": true,
+      "faqs": [
+        {
+          "q": "How do I care for a Shankha?",
+          "a": "Rinse with clean water after use and dry it fully, mouth-down, on a soft cloth. Avoid detergents and long sun exposure. Store it on its stand or wrapped in cloth."
+        },
+        {
+          "q": "Can this Shankha be used for daily puja?",
+          "a": "Yes. It can be kept on the altar, used to offer water during abhishek and placed on a stand when not in use."
+        }
+      ]
+    },
+    {
+      "slug": "puja-shankha-engraved-band",
+      "sku": "SHK-SS-003",
+      "name": "Puja Shankha with Engraved Band",
+      "collection": "sacred-shankha",
+      "subcategory": "puja-shankha",
+      "brand": "idampuri",
+      "price": 14500,
+      "shortDescription": "Polished Shankha set in an engraved, darkened metal band.",
+      "description": "A polished white Shankha set in an engraved metal band with a darkened finish. The band protects the spire and gives the shell a stable base on the altar.",
+      "images": [
+        {
+          "src": "/images/puja-shankha.jpg",
+          "width": 2400,
+          "height": 1600,
+          "alt": "Puja Shankha with an engraved dark metal band"
+        },
+        {
+          "src": "/images/lotus-shankha.jpg",
+          "width": 2400,
+          "height": 1548,
+          "alt": "White Shankha conch hand-carved with a lotus motif"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 18 cm"
+        },
+        {
+          "label": "Band",
+          "value": "Engraved metal"
+        },
+        {
+          "label": "Use",
+          "value": "Altar, display"
+        }
+      ],
+      "inStock": true,
+      "faqs": [
+        {
+          "q": "How do I care for a Shankha?",
+          "a": "Rinse with clean water after use and dry it fully, mouth-down, on a soft cloth. Avoid detergents and long sun exposure. Store it on its stand or wrapped in cloth."
+        },
+        {
+          "q": "Can this Shankha be used for daily puja?",
+          "a": "Yes. It can be kept on the altar, used to offer water during abhishek and placed on a stand when not in use."
+        }
+      ]
+    },
+    {
+      "slug": "coral-turquoise-ritual-conch",
+      "sku": "SHK-HM-004",
+      "name": "Coral & Turquoise Ritual Conch",
+      "collection": "heritage-mounted",
+      "price": 68000,
+      "shortDescription": "Conch with a silver sleeve inlaid with coral and turquoise.",
+      "description": "A ritual conch dressed in a silver sleeve set with coral and turquoise, finished with silk tassels. Made in the Himalayan tradition for ceremony and display.",
+      "images": [
+        {
+          "src": "/images/ornate-ritual-conch.jpg",
+          "width": 2100,
+          "height": 1639,
+          "alt": "Ritual conch inlaid with coral and turquoise, with silk tassels"
+        },
+        {
+          "src": "/images/gilded-conch.jpg",
+          "width": 2400,
+          "height": 1504,
+          "alt": "Conch set in a gilded mount with jewelled dragon relief"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 30 cm"
+        },
+        {
+          "label": "Mount",
+          "value": "Silver with stone inlay"
+        },
+        {
+          "label": "Tassels",
+          "value": "Silk"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "gilded-dragon-conch",
+      "sku": "SHK-HM-005",
+      "name": "Gilded Dragon Conch",
+      "collection": "heritage-mounted",
+      "price": 240000,
+      "shortDescription": "Conch set in a gilded mount with jewelled dragon relief.",
+      "description": "A one-of-a-kind ceremonial conch set within a gilded mount, worked in high relief with dragons and set with coloured stones. A museum-style piece for serious collectors.",
+      "images": [
+        {
+          "src": "/images/gilded-conch.jpg",
+          "width": 2400,
+          "height": 1504,
+          "alt": "Conch set in a gilded mount with jewelled dragon relief"
+        },
+        {
+          "src": "/images/ornate-ritual-conch.jpg",
+          "width": 2100,
+          "height": 1639,
+          "alt": "Ritual conch inlaid with coral and turquoise, with silk tassels"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 38 cm"
+        },
+        {
+          "label": "Mount",
+          "value": "Gilt metal, stone-set"
+        },
+        {
+          "label": "Edition",
+          "value": "One of a kind"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "carved-pilgrim-conch",
+      "sku": "SHK-BC-006",
+      "name": "Carved Pilgrim Conch",
+      "collection": "blowing-conch",
+      "brand": "devadatta",
+      "price": 22000,
+      "shortDescription": "Large blowing conch carved in low relief along the body.",
+      "description": "A large blowing conch carved in low relief from spire to lip. The tip is cut and smoothed for sounding; the carving gives a sure grip during long kirtan.",
+      "images": [
+        {
+          "src": "/images/carved-ritual-conch.jpg",
+          "width": 1387,
+          "height": 2400,
+          "alt": "Upright conch carved with fine relief patterns"
+        },
+        {
+          "src": "/images/trumpet-shell.jpg",
+          "width": 2400,
+          "height": 1600,
+          "alt": "Natural trumpet conch shell in warm light"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 28 cm"
+        },
+        {
+          "label": "Tone",
+          "value": "Deep, sustained"
+        },
+        {
+          "label": "Tip",
+          "value": "Cut and smoothed"
+        }
+      ],
+      "inStock": true,
+      "isNew": true,
+      "faqs": [
+        {
+          "q": "Is this conch ready to blow?",
+          "a": "Yes. The tip is cut and smoothed, so it can be sounded straight away. New players usually need a few days of practice to produce a steady tone."
+        },
+        {
+          "q": "How do I blow a conch?",
+          "a": "Press the tip firmly against closed, buzzing lips — as with a trumpet — and blow steadily from the diaphragm. Keep the shell's mouth facing outward."
+        }
+      ]
+    },
+    {
+      "slug": "temple-trumpet-conch",
+      "sku": "SHK-BC-007",
+      "name": "Temple Trumpet Conch",
+      "collection": "blowing-conch",
+      "brand": "panchajanya",
+      "price": 6800,
+      "shortDescription": "Natural trumpet conch with a bright, carrying tone.",
+      "description": "A natural trumpet conch left in its raw, sculptural form. Prepared for blowing, it gives a bright tone that carries across a temple room.",
+      "images": [
+        {
+          "src": "/images/trumpet-shell.jpg",
+          "width": 2400,
+          "height": 1600,
+          "alt": "Natural trumpet conch shell in warm light"
+        },
+        {
+          "src": "/images/carved-ritual-conch.jpg",
+          "width": 1387,
+          "height": 2400,
+          "alt": "Upright conch carved with fine relief patterns"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 20 cm"
+        },
+        {
+          "label": "Tone",
+          "value": "Bright"
+        },
+        {
+          "label": "Finish",
+          "value": "Natural"
+        }
+      ],
+      "inStock": true,
+      "faqs": [
+        {
+          "q": "Is this conch ready to blow?",
+          "a": "Yes. The tip is cut and smoothed, so it can be sounded straight away. New players usually need a few days of practice to produce a steady tone."
+        },
+        {
+          "q": "How do I blow a conch?",
+          "a": "Press the tip firmly against closed, buzzing lips — as with a trumpet — and blow steadily from the diaphragm. Keep the shell's mouth facing outward."
+        }
+      ]
+    },
+    {
+      "slug": "tiger-cowrie-silver-feet",
+      "sku": "SHK-CW-008",
+      "name": "Tiger Cowrie on Silver Feet",
+      "collection": "cowrie",
+      "subcategory": "mounted",
+      "price": 9500,
+      "shortDescription": "Glossy tiger cowrie raised on four silver feet.",
+      "description": "A large, naturally glossy tiger cowrie raised on four silver feet — a small sculpture for the desk or altar.",
+      "images": [
+        {
+          "src": "/images/tiger-cowrie.jpg",
+          "width": 1792,
+          "height": 1371,
+          "alt": "Tiger cowrie shell mounted on silver feet"
+        },
+        {
+          "src": "/images/amber-cowrie.jpg",
+          "width": 2000,
+          "height": 1708,
+          "alt": "Seven amber-toned cowrie shells on a pale ground"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 9 cm"
+        },
+        {
+          "label": "Feet",
+          "value": "Silver"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "natural-cowrie-set-108",
+      "sku": "SHK-CW-009",
+      "name": "Natural Cowrie Set of 108",
+      "collection": "cowrie",
+      "subcategory": "sets",
+      "price": 2400,
+      "shortDescription": "108 hand-sorted natural cowries in a cloth pouch.",
+      "description": "One hundred and eight natural cowrie shells, hand-sorted for size and shine, packed in a cotton pouch. Used for worship, jewellery and craft.",
+      "images": [
+        {
+          "src": "/images/cowrie-collection.jpg",
+          "width": 2400,
+          "height": 1376,
+          "alt": "A tray of natural cowrie shells"
+        },
+        {
+          "src": "/images/amber-cowrie.jpg",
+          "width": 2000,
+          "height": 1708,
+          "alt": "Seven amber-toned cowrie shells on a pale ground"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Quantity",
+          "value": "108 shells"
+        },
+        {
+          "label": "Size",
+          "value": "1.5 – 2.5 cm"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "amber-cowrie-set",
+      "sku": "SHK-CW-010",
+      "name": "Amber Cowrie Set",
+      "collection": "cowrie",
+      "subcategory": "sets",
+      "price": 3200,
+      "shortDescription": "Seven polished cowries in warm amber tones.",
+      "description": "A set of seven polished cowrie shells graded from small to large, in warm amber and honey tones.",
+      "images": [
+        {
+          "src": "/images/amber-cowrie.jpg",
+          "width": 2000,
+          "height": 1708,
+          "alt": "Seven amber-toned cowrie shells on a pale ground"
+        },
+        {
+          "src": "/images/cowrie-collection.jpg",
+          "width": 2400,
+          "height": 1376,
+          "alt": "A tray of natural cowrie shells"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Quantity",
+          "value": "7 shells"
+        },
+        {
+          "label": "Finish",
+          "value": "Polished"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "nautilus-chalice",
+      "sku": "SHK-CS-011",
+      "name": "Nautilus Chalice",
+      "collection": "collector-shells",
+      "price": 380000,
+      "shortDescription": "Mother-of-pearl nautilus set as a gilded standing cup.",
+      "description": "A pearlescent nautilus shell mounted as a standing cup on a gilded, sculpted stem — a centrepiece in the cabinet-of-curiosities tradition.",
+      "images": [
+        {
+          "src": "/images/nautilus-chalice.jpg",
+          "width": 1800,
+          "height": 2400,
+          "alt": "Mother-of-pearl nautilus shell set as a gilded chalice"
+        },
+        {
+          "src": "/images/spiral-shell.jpg",
+          "width": 1948,
+          "height": 2064,
+          "alt": "Spiral shell with banded rings"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Height",
+          "value": "approx. 34 cm"
+        },
+        {
+          "label": "Mount",
+          "value": "Gilt metal"
+        },
+        {
+          "label": "Edition",
+          "value": "One of a kind"
+        }
+      ],
+      "inStock": true,
+      "isNew": true
+    },
+    {
+      "slug": "spider-conch-specimen",
+      "sku": "SHK-CS-012",
+      "name": "Spider Conch Specimen",
+      "collection": "collector-shells",
+      "price": 5600,
+      "shortDescription": "Spider conch with long, sculptural digits.",
+      "description": "A spider conch with long, curving digits and a glossy apricot lip — a striking natural sculpture.",
+      "images": [
+        {
+          "src": "/images/murex-velvet.jpg",
+          "width": 2400,
+          "height": 1800,
+          "alt": "Spider conch shell resting on blue velvet"
+        },
+        {
+          "src": "/images/white-murex.jpg",
+          "width": 2400,
+          "height": 1886,
+          "alt": "White murex shell with fluted ridges"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 16 cm"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "textile-cone-shell",
+      "sku": "SHK-CS-013",
+      "name": "Tented Cone Shell",
+      "collection": "collector-shells",
+      "price": 4200,
+      "shortDescription": "White cone shell with a tented amber pattern.",
+      "description": "A smooth cone shell patterned in amber 'tents' over white — every pattern is unique.",
+      "images": [
+        {
+          "src": "/images/cone-shell.jpg",
+          "width": 2400,
+          "height": 1496,
+          "alt": "White cone shell with a tented amber pattern"
+        },
+        {
+          "src": "/images/pearl-whelk.jpg",
+          "width": 2400,
+          "height": 1128,
+          "alt": "Pearl-white whelk shell on dark sand"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 8 cm"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "sundial-shell",
+      "sku": "SHK-CS-014",
+      "name": "Sundial Shell",
+      "collection": "collector-shells",
+      "price": 3600,
+      "shortDescription": "A perfect spiral in cream and russet bands.",
+      "description": "A sundial shell whose flat spiral reads like a clock face, banded in cream and russet.",
+      "images": [
+        {
+          "src": "/images/sundial-shell.jpg",
+          "width": 1972,
+          "height": 1924,
+          "alt": "Top view of a sundial shell spiral"
+        },
+        {
+          "src": "/images/spiral-shell.jpg",
+          "width": 1948,
+          "height": 2064,
+          "alt": "Spiral shell with banded rings"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Diameter",
+          "value": "approx. 5 cm"
+        }
+      ],
+      "inStock": false
+    },
+    {
+      "slug": "white-murex",
+      "sku": "SHK-CS-015",
+      "name": "White Murex",
+      "collection": "collector-shells",
+      "price": 4800,
+      "shortDescription": "Fluted white murex with russet flecks.",
+      "description": "A fluted white murex with fine russet flecks along each ridge.",
+      "images": [
+        {
+          "src": "/images/white-murex.jpg",
+          "width": 2400,
+          "height": 1886,
+          "alt": "White murex shell with fluted ridges"
+        },
+        {
+          "src": "/images/pearl-whelk.jpg",
+          "width": 2400,
+          "height": 1128,
+          "alt": "Pearl-white whelk shell on dark sand"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 11 cm"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "valampuri-altar-shankha",
+      "sku": "SHK-SS-010",
+      "name": "Valampuri Altar Shankha",
+      "collection": "sacred-shankha",
+      "subcategory": "altar-shankha",
+      "brand": "valampuri",
+      "price": 21000,
+      "shortDescription": "Right-turning Valampuri Shankha with a natural pearl finish.",
+      "description": "A Valampuri (right-turning) Shankha — rare among conches and traditionally kept on the altar as an emblem of Lakshmi and Vishnu. Natural, hand-polished finish.",
+      "images": [
+        {
+          "src": "/images/pearl-whelk.jpg",
+          "width": 2400,
+          "height": 1128,
+          "alt": "Pearl-white whelk shell on dark sand"
+        },
+        {
+          "src": "/images/lotus-shankha.jpg",
+          "width": 2400,
+          "height": 1548,
+          "alt": "White Shankha conch hand-carved with a lotus motif"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 12 cm"
+        },
+        {
+          "label": "Turn",
+          "value": "Right (Valampuri)"
+        },
+        {
+          "label": "Finish",
+          "value": "Natural, hand-polished"
+        }
+      ],
+      "inStock": true,
+      "isNew": true,
+      "faqs": [
+        {
+          "q": "How do I care for a Shankha?",
+          "a": "Rinse with clean water after use and dry it fully, mouth-down, on a soft cloth. Avoid detergents and long sun exposure. Store it on its stand or wrapped in cloth."
+        },
+        {
+          "q": "Can this Shankha be used for daily puja?",
+          "a": "Yes. It can be kept on the altar, used to offer water during abhishek and placed on a stand when not in use."
+        }
+      ]
+    },
+    {
+      "slug": "panchajanya-altar-shankha",
+      "sku": "SHK-SS-011",
+      "name": "Panchajanya Altar Shankha",
+      "collection": "sacred-shankha",
+      "subcategory": "altar-shankha",
+      "brand": "panchajanya",
+      "price": 18500,
+      "shortDescription": "Large altar Shankha named for Lord Krishna's conch.",
+      "description": "Named for Panchajanya, the conch of Lord Krishna, this large Shankha is chosen for its full form and is made to sit on the altar on its own stand.",
+      "images": [
+        {
+          "src": "/images/silver-shankha.jpg",
+          "width": 2400,
+          "height": 1234,
+          "alt": "Silver-mounted Shankha conch on a deep red background"
+        },
+        {
+          "src": "/images/puja-shankha.jpg",
+          "width": 2400,
+          "height": 1600,
+          "alt": "Puja Shankha with an engraved dark metal band"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 20 cm"
+        },
+        {
+          "label": "Includes",
+          "value": "Wooden stand"
+        }
+      ],
+      "inStock": true,
+      "faqs": [
+        {
+          "q": "How do I care for a Shankha?",
+          "a": "Rinse with clean water after use and dry it fully, mouth-down, on a soft cloth. Avoid detergents and long sun exposure. Store it on its stand or wrapped in cloth."
+        },
+        {
+          "q": "Can this Shankha be used for daily puja?",
+          "a": "Yes. It can be kept on the altar, used to offer water during abhishek and placed on a stand when not in use."
+        }
+      ]
+    },
+    {
+      "slug": "moti-puja-shankha",
+      "sku": "SHK-SS-012",
+      "name": "Moti Puja Shankha",
+      "collection": "sacred-shankha",
+      "subcategory": "puja-shankha",
+      "brand": "moti",
+      "price": 12500,
+      "shortDescription": "Small pearl-white Shankha for daily abhishek.",
+      "description": "A small, pearl-white Shankha sized for daily abhishek and offering water on the home altar.",
+      "images": [
+        {
+          "src": "/images/white-murex.jpg",
+          "width": 2400,
+          "height": 1886,
+          "alt": "White murex shell with fluted ridges"
+        },
+        {
+          "src": "/images/pearl-whelk.jpg",
+          "width": 2400,
+          "height": 1128,
+          "alt": "Pearl-white whelk shell on dark sand"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 9 cm"
+        },
+        {
+          "label": "Use",
+          "value": "Abhishek, daily puja"
+        }
+      ],
+      "inStock": true,
+      "faqs": [
+        {
+          "q": "How do I care for a Shankha?",
+          "a": "Rinse with clean water after use and dry it fully, mouth-down, on a soft cloth. Avoid detergents and long sun exposure. Store it on its stand or wrapped in cloth."
+        },
+        {
+          "q": "Can this Shankha be used for daily puja?",
+          "a": "Yes. It can be kept on the altar, used to offer water during abhishek and placed on a stand when not in use."
+        }
+      ]
+    },
+    {
+      "slug": "valampuri-charm-gold-chain",
+      "sku": "JWL-CH-001",
+      "name": "Valampuri Charm Gold Chain",
+      "collection": "womens-chains",
+      "subcategory": "gold-chains",
+      "brand": "valampuri",
+      "price": 48500,
+      "shortDescription": "Fine gold chain with small Valampuri shell charms.",
+      "description": "A fine gold chain strung with small Valampuri shell charms, light enough to wear every day.",
+      "images": [
+        {
+          "src": "/images/shell-pendant-necklace.jpg",
+          "width": 1920,
+          "height": 1077,
+          "alt": "Fine necklace strung with small shell pendants"
+        },
+        {
+          "src": "/images/gold-chain.jpg",
+          "width": 1920,
+          "height": 1440,
+          "alt": "Two twisted gold chains on a pale grey ground"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "45 cm"
+        },
+        {
+          "label": "Metal",
+          "value": "22k gold"
+        }
+      ],
+      "inStock": true,
+      "isNew": true
+    },
+    {
+      "slug": "lakshmi-twisted-gold-chain",
+      "sku": "JWL-CH-002",
+      "name": "Lakshmi Twisted Gold Chain",
+      "collection": "womens-chains",
+      "subcategory": "gold-chains",
+      "brand": "lakshmi",
+      "price": 62000,
+      "shortDescription": "Three-strand twisted gold chain.",
+      "description": "Three strands of gold wire twisted by hand into a supple rope chain with a hook clasp.",
+      "images": [
+        {
+          "src": "/images/gold-chain.jpg",
+          "width": 1920,
+          "height": 1440,
+          "alt": "Two twisted gold chains on a pale grey ground"
+        },
+        {
+          "src": "/images/gold-pendant.jpg",
+          "width": 1412,
+          "height": 1816,
+          "alt": "Granulated gold bead pendant"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "50 cm"
+        },
+        {
+          "label": "Metal",
+          "value": "22k gold"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "cowrie-silver-chain",
+      "sku": "JWL-CH-003",
+      "name": "Cowrie Silver Chain",
+      "collection": "womens-chains",
+      "subcategory": "silver-chains",
+      "brand": "cowrie",
+      "price": 6800,
+      "shortDescription": "Silver chain with seven amber cowries.",
+      "description": "A sterling silver chain set with seven amber-toned cowrie shells, spaced evenly along the front.",
+      "images": [
+        {
+          "src": "/images/amber-cowrie.jpg",
+          "width": 2000,
+          "height": 1708,
+          "alt": "Seven amber-toned cowrie shells on a pale ground"
+        },
+        {
+          "src": "/images/cowrie-collection.jpg",
+          "width": 2400,
+          "height": 1376,
+          "alt": "A tray of natural cowrie shells"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "45 cm"
+        },
+        {
+          "label": "Metal",
+          "value": "Sterling silver"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "kanthi-shell-chain",
+      "sku": "JWL-CH-004",
+      "name": "Kanthi Shell Chain",
+      "collection": "womens-chains",
+      "subcategory": "shell-chains",
+      "brand": "kanthi",
+      "price": 3200,
+      "shortDescription": "Hand-strung strand of natural shell beads.",
+      "description": "Natural shell beads hand-strung on silk cord in the style of a kanthi mala.",
+      "images": [
+        {
+          "src": "/images/shell-necklace.jpg",
+          "width": 1920,
+          "height": 1359,
+          "alt": "Collar necklace of graduated shell plaques"
+        },
+        {
+          "src": "/images/shell-pendant-necklace.jpg",
+          "width": 1920,
+          "height": 1077,
+          "alt": "Fine necklace strung with small shell pendants"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "48 cm"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "lakshmi-signet-gold-ring",
+      "sku": "JWL-RG-001",
+      "name": "Lakshmi Signet Gold Ring",
+      "collection": "womens-rings",
+      "subcategory": "gold-rings",
+      "brand": "lakshmi",
+      "price": 32000,
+      "shortDescription": "Gold signet engraved with the face of Lakshmi.",
+      "description": "An oval gold signet with an engraved Lakshmi face. Made to order in your ring size.",
+      "images": [
+        {
+          "src": "/images/gold-ring.jpg",
+          "width": 1920,
+          "height": 1920,
+          "alt": "Gold signet ring with an engraved face"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Metal",
+          "value": "22k gold"
+        },
+        {
+          "label": "Sizing",
+          "value": "Made to order"
+        }
+      ],
+      "inStock": true,
+      "isNew": true
+    },
+    {
+      "slug": "navaratna-silver-ring",
+      "sku": "JWL-RG-002",
+      "name": "Navaratna Silver Ring",
+      "collection": "womens-rings",
+      "subcategory": "silver-rings",
+      "brand": "navaratna",
+      "price": 8900,
+      "shortDescription": "Silver ring with nine-stone navaratna inlay.",
+      "description": "A silver band inlaid with the nine navaratna stones around a central disc.",
+      "images": [
+        {
+          "src": "/images/inlay-ring.jpg",
+          "width": 1561,
+          "height": 1347,
+          "alt": "Silver ring with coloured stone inlay"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Metal",
+          "value": "Sterling silver"
+        },
+        {
+          "label": "Sizing",
+          "value": "Made to order"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "valampuri-shell-ring",
+      "sku": "JWL-RG-003",
+      "name": "Valampuri Shell Ring",
+      "collection": "womens-rings",
+      "subcategory": "shell-rings",
+      "brand": "valampuri",
+      "price": 2900,
+      "shortDescription": "Ring cut from a single Valampuri shell.",
+      "description": "A smooth ring cut and polished from a single piece of Valampuri conch shell.",
+      "images": [
+        {
+          "src": "/images/pearl-whelk.jpg",
+          "width": 2400,
+          "height": 1128,
+          "alt": "Pearl-white whelk shell on dark sand"
+        },
+        {
+          "src": "/images/white-murex.jpg",
+          "width": 2400,
+          "height": 1886,
+          "alt": "White murex shell with fluted ridges"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Material",
+          "value": "Natural conch shell"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "shakha-pola-pair",
+      "sku": "JWL-BG-001",
+      "name": "Shakha Pola Pair",
+      "collection": "womens-bangles",
+      "subcategory": "shakha",
+      "brand": "shakha-pola",
+      "price": 3600,
+      "shortDescription": "Pair of white conch shakha bangles.",
+      "description": "A matched pair of shakha bangles, each cut from a single white conch shell and polished by hand.",
+      "images": [
+        {
+          "src": "/images/shell-bracelet.jpg",
+          "width": 1920,
+          "height": 1280,
+          "alt": "Carved white conch shell bangle on a stand"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Material",
+          "value": "Natural conch shell"
+        },
+        {
+          "label": "Sizes",
+          "value": "2.4, 2.6, 2.8"
+        }
+      ],
+      "inStock": true,
+      "isNew": true
+    },
+    {
+      "slug": "gold-capped-shakha",
+      "sku": "JWL-BG-002",
+      "name": "Gold-Capped Shakha",
+      "collection": "womens-bangles",
+      "subcategory": "gold-capped",
+      "brand": "lakshmi",
+      "price": 38000,
+      "shortDescription": "Shakha bangle with hand-chased gold caps.",
+      "description": "A white shakha bangle finished with hand-chased gold caps at the joins.",
+      "images": [
+        {
+          "src": "/images/shell-bracelet.jpg",
+          "width": 1920,
+          "height": 1280,
+          "alt": "Carved white conch shell bangle on a stand"
+        },
+        {
+          "src": "/images/gold-chain.jpg",
+          "width": 1920,
+          "height": 1440,
+          "alt": "Two twisted gold chains on a pale grey ground"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Material",
+          "value": "Conch shell, 22k gold"
+        },
+        {
+          "label": "Sizes",
+          "value": "2.4, 2.6, 2.8"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "carved-valampuri-shakha",
+      "sku": "JWL-BG-003",
+      "name": "Carved Valampuri Shakha",
+      "collection": "womens-bangles",
+      "subcategory": "shakha",
+      "brand": "valampuri",
+      "price": 4800,
+      "shortDescription": "Shakha bangle carved with a lotus band.",
+      "description": "A Valampuri shakha bangle carved with a continuous lotus band.",
+      "images": [
+        {
+          "src": "/images/shell-bracelet.jpg",
+          "width": 1920,
+          "height": 1280,
+          "alt": "Carved white conch shell bangle on a stand"
+        },
+        {
+          "src": "/images/lotus-shankha.jpg",
+          "width": 2400,
+          "height": 1548,
+          "alt": "White Shankha conch hand-carved with a lotus motif"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Material",
+          "value": "Natural conch shell"
+        }
+      ],
+      "inStock": false
+    },
+    {
+      "slug": "lakshmi-gold-jhumka",
+      "sku": "JWL-ER-001",
+      "name": "Lakshmi Gold Jhumka",
+      "collection": "womens-earrings",
+      "subcategory": "jhumka",
+      "brand": "lakshmi",
+      "price": 42000,
+      "shortDescription": "Temple-style gold jhumkas with leaf drops.",
+      "description": "Temple-style gold jhumkas with granulated domes and leaf-shaped drops.",
+      "images": [
+        {
+          "src": "/images/gold-earrings.jpg",
+          "width": 1920,
+          "height": 1280,
+          "alt": "Pair of gold drop earrings with leaf pendants"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Metal",
+          "value": "22k gold"
+        }
+      ],
+      "inStock": true,
+      "isNew": true
+    },
+    {
+      "slug": "cowrie-drop-earrings",
+      "sku": "JWL-ER-002",
+      "name": "Cowrie Drop Earrings",
+      "collection": "womens-earrings",
+      "subcategory": "drops",
+      "brand": "cowrie",
+      "price": 2400,
+      "shortDescription": "Amber cowrie drops on silver hooks.",
+      "description": "Single amber cowrie shells hung from sterling silver hooks.",
+      "images": [
+        {
+          "src": "/images/amber-cowrie.jpg",
+          "width": 2000,
+          "height": 1708,
+          "alt": "Seven amber-toned cowrie shells on a pale ground"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Metal",
+          "value": "Sterling silver"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "moti-shell-studs",
+      "sku": "JWL-ER-003",
+      "name": "Moti Shell Studs",
+      "collection": "womens-earrings",
+      "subcategory": "studs",
+      "brand": "moti",
+      "price": 1900,
+      "shortDescription": "Small pearl-white shell studs.",
+      "description": "Small, pearl-white shell studs on silver posts, light enough for daily wear.",
+      "images": [
+        {
+          "src": "/images/pearl-whelk.jpg",
+          "width": 2400,
+          "height": 1128,
+          "alt": "Pearl-white whelk shell on dark sand"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Metal",
+          "value": "Sterling silver"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "kanthi-shell-collar",
+      "sku": "JWL-NK-001",
+      "name": "Kanthi Shell Collar",
+      "collection": "womens-necklaces",
+      "subcategory": "collars",
+      "brand": "kanthi",
+      "price": 14500,
+      "shortDescription": "Collar of graduated shell plaques.",
+      "description": "A statement collar of graduated shell plaques, strung to sit flat at the base of the neck.",
+      "images": [
+        {
+          "src": "/images/shell-necklace.jpg",
+          "width": 1920,
+          "height": 1359,
+          "alt": "Collar necklace of graduated shell plaques"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "40 cm"
+        }
+      ],
+      "inStock": true,
+      "isNew": true
+    },
+    {
+      "slug": "valampuri-drop-necklace",
+      "sku": "JWL-NK-002",
+      "name": "Valampuri Drop Necklace",
+      "collection": "womens-necklaces",
+      "subcategory": "beaded",
+      "brand": "valampuri",
+      "price": 9800,
+      "shortDescription": "Beaded strand with small Valampuri shell drops.",
+      "description": "A fine beaded strand with small Valampuri shell drops spaced along the front.",
+      "images": [
+        {
+          "src": "/images/shell-pendant-necklace.jpg",
+          "width": 1920,
+          "height": 1077,
+          "alt": "Fine necklace strung with small shell pendants"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "45 cm"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "cowrie-bead-necklace",
+      "sku": "JWL-NK-003",
+      "name": "Cowrie Bead Necklace",
+      "collection": "womens-necklaces",
+      "subcategory": "beaded",
+      "brand": "cowrie",
+      "price": 4200,
+      "shortDescription": "Strand of natural cowries.",
+      "description": "Natural cowrie shells strung close together on waxed cord.",
+      "images": [
+        {
+          "src": "/images/cowrie-collection.jpg",
+          "width": 2400,
+          "height": 1376,
+          "alt": "A tray of natural cowrie shells"
+        },
+        {
+          "src": "/images/amber-cowrie.jpg",
+          "width": 2000,
+          "height": 1708,
+          "alt": "Seven amber-toned cowrie shells on a pale ground"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "50 cm"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "lakshmi-gold-pendant",
+      "sku": "JWL-PD-001",
+      "name": "Lakshmi Gold Pendant",
+      "collection": "womens-pendants",
+      "subcategory": "gold-pendants",
+      "brand": "lakshmi",
+      "price": 28500,
+      "shortDescription": "Granulated gold bead pendant.",
+      "description": "A round gold pendant worked in fine granulation, with a hidden loop for a chain.",
+      "images": [
+        {
+          "src": "/images/gold-pendant.jpg",
+          "width": 1412,
+          "height": 1816,
+          "alt": "Granulated gold bead pendant"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Metal",
+          "value": "22k gold"
+        }
+      ],
+      "inStock": true,
+      "isNew": true
+    },
+    {
+      "slug": "valampuri-shell-pendant",
+      "sku": "JWL-PD-002",
+      "name": "Valampuri Shell Pendant",
+      "collection": "womens-pendants",
+      "subcategory": "shell-pendants",
+      "brand": "valampuri",
+      "price": 5400,
+      "shortDescription": "Miniature Valampuri Shankha on a silver bail.",
+      "description": "A miniature Valampuri Shankha, carved with a lotus, hung from a silver bail.",
+      "images": [
+        {
+          "src": "/images/lotus-shankha.jpg",
+          "width": 2400,
+          "height": 1548,
+          "alt": "White Shankha conch hand-carved with a lotus motif"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "approx. 3 cm"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "panchajanya-silver-pendant",
+      "sku": "JWL-PD-003",
+      "name": "Panchajanya Silver Pendant",
+      "collection": "womens-pendants",
+      "subcategory": "shell-pendants",
+      "brand": "panchajanya",
+      "price": 7600,
+      "shortDescription": "Small conch pendant with a silver mount.",
+      "description": "A small natural conch with a hand-chased silver mount, sized to wear on a chain.",
+      "images": [
+        {
+          "src": "/images/silver-shankha.jpg",
+          "width": 2400,
+          "height": 1234,
+          "alt": "Silver-mounted Shankha conch on a deep red background"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Mount",
+          "value": "Sterling silver"
+        }
+      ],
+      "inStock": true
+    },
+    {
+      "slug": "navaratna-mens-ring",
+      "sku": "JWL-MR-001",
+      "name": "Navaratna Men's Ring",
+      "collection": "mens-rings",
+      "subcategory": "silver-rings",
+      "brand": "navaratna",
+      "price": 11500,
+      "shortDescription": "Heavy silver band with navaratna inlay.",
+      "description": "A heavier silver band with a navaratna inlay disc. Made to order in your size.",
+      "images": [
+        {
+          "src": "/images/inlay-ring.jpg",
+          "width": 1561,
+          "height": 1347,
+          "alt": "Silver ring with coloured stone inlay"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Metal",
+          "value": "Sterling silver"
+        }
+      ],
+      "inStock": true,
+      "isNew": true
+    },
+    {
+      "slug": "panchajanya-gold-signet",
+      "sku": "JWL-MR-002",
+      "name": "Panchajanya Gold Signet",
+      "collection": "mens-rings",
+      "subcategory": "gold-rings",
+      "brand": "panchajanya",
+      "price": 36000,
+      "shortDescription": "Gold signet engraved with the Panchajanya conch.",
+      "description": "A gold signet engraved with the Panchajanya conch. Made to order in your size.",
+      "images": [
+        {
+          "src": "/images/gold-ring.jpg",
+          "width": 1920,
+          "height": 1920,
+          "alt": "Gold signet ring with an engraved face"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Metal",
+          "value": "22k gold"
+        }
+      ],
+      "inStock": true
+    }
+  ]
+}

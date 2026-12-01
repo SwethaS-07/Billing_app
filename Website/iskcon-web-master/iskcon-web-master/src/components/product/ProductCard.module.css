@@ -1,0 +1,68 @@
+/* One continuous tile: the image tone runs on behind the name and price (as on the reference) */
+.card {
+  height: 100%;
+  background: var(--c-stone);
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #f2f1ef;
+}
+
+@media (min-width: 1024px) {
+  .media {
+    /* reference desktop tile: ~475 × 490 image area, ~600 total with name and price */
+    aspect-ratio: 475 / 490;
+  }
+}
+
+.img {
+  object-fit: cover;
+  transition: transform 0.8s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .link:hover .img {
+    transform: scale(1.035);
+  }
+}
+
+/* Type and spacing measured from the reference listing (mobile, 395px) */
+.meta {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 18px 10px 24px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+@media (min-width: 1024px) {
+  .meta {
+    padding: 24px 20px 40px;
+  }
+}
+
+.label {
+  color: var(--c-muted);
+}
+
+.name {
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+  color: var(--c-ink);
+}
+
+.price {
+  margin-top: 1px;
+  color: var(--c-muted);
+}
