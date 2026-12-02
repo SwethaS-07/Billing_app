@@ -17,11 +17,15 @@ class PosSaleSubmission {
   final String paymentMethod;
   final double amountPaid;
   final List<PosSaleLine> items;
+  final String? customerName;
+  final String? customerPhone;
 
   const PosSaleSubmission({
     required this.billId,
     required this.paymentMethod,
     required this.amountPaid,
     required this.items,
+    this.customerName,
+    this.customerPhone,
   });
 }

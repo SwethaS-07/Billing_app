@@ -7,6 +7,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../../../../core/data/hive_database.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/usecase/usecase.dart';
+import '../../../../core/utils/phone_number_normalizer.dart';
 import '../bloc/billing_bloc.dart';
 import '../../domain/entities/customer.dart';
 import '../../domain/entities/sale_transaction.dart';
@@ -28,6 +29,8 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
   List<Customer> _customers = const [];
   List<SaleTransaction> _transactions = const [];
   bool _isLoading = true;
+  bool _refreshInProgress = false;
+  String? _syncWarning;
   String? _error;
 
   @override
@@ -48,8 +51,11 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
   }
 
   Future<void> _load() async {
+    if (_refreshInProgress) return;
+    _refreshInProgress = true;
     try {
       final billingBloc = context.read<BillingBloc>();
+      final warning = await billingBloc.refreshRemoteLedger();
       final customersResult = await GetIt.instance<GetAllCustomersUseCase>()(
         NoParams(),
       );
@@ -65,6 +71,7 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
         (customers) => setState(() {
           _customers = customers;
           _transactions = transactions;
+          _syncWarning = warning;
           _error = null;
           _isLoading = false;
         }),
@@ -75,6 +82,8 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
         _error = 'Failed to load customers: $e';
         _isLoading = false;
       });
+    } finally {
+      _refreshInProgress = false;
     }
   }
 
@@ -89,7 +98,8 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
       return true;
     }
     return customer.phone.isNotEmpty &&
-        transaction.customerPhone == customer.phone;
+        normalizePhoneNumber(transaction.customerPhone) ==
+            normalizePhoneNumber(customer.phone);
   }
 
   List<SaleTransaction> _transactionsFor(Customer customer) {
@@ -231,20 +241,36 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
 
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView.builder(
+      child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        itemCount: _customers.length,
-        itemBuilder: (context, index) {
-          final customer = _customers[index];
-          final transactions = _transactionsFor(customer);
-          final totalPurchase = transactions.fold<double>(
-            0,
-            (sum, transaction) => sum + transaction.total,
-          );
+        children: [
+          if (_syncWarning != null) _buildSyncWarning(_syncWarning!),
+          ..._customers.map((customer) {
+            final transactions = _transactionsFor(customer);
+            final totalPurchase = transactions.fold<double>(
+              0,
+              (sum, transaction) => sum + transaction.total,
+            );
 
-          return _buildCustomerCard(customer, transactions, totalPurchase);
-        },
+            return _buildCustomerCard(customer, transactions, totalPurchase);
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSyncWarning(String message) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.orange.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        message,
+        style: TextStyle(color: Colors.orange[900], fontSize: 12),
       ),
     );
   }
@@ -260,9 +286,9 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
       0,
       (sum, transaction) => sum + transaction.pendingAmount,
     );
-    final pendingDue = customer.dueAmount > 0
-        ? customer.dueAmount
-        : transactionPending;
+    final pendingDue = transactions.isNotEmpty
+        ? transactionPending
+        : customer.dueAmount;
     final hasDue = pendingDue > 0;
 
     return Padding(
@@ -321,15 +347,16 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
                         ],
                       ),
                     ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.edit_outlined,
-                        size: 18,
-                        color: Colors.blue,
+                    if (transactions.isEmpty)
+                      IconButton(
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          size: 18,
+                          color: Colors.blue,
+                        ),
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => _editDue(context, customer),
                       ),
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => _editDue(context, customer),
-                    ),
                     Icon(
                       Icons.chevron_right,
                       size: 20,
@@ -373,7 +400,10 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
                     ],
                   ),
                 ),
-                if (hasDue) ...[
+                if (hasDue &&
+                    transactions.any(
+                      (transaction) => transaction.pendingAmount > 0,
+                    )) ...[
                   const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,

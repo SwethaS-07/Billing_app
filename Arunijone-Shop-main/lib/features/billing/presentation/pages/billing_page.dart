@@ -885,6 +885,7 @@ class _NonBarcodeProductPicker extends StatefulWidget {
 class _NonBarcodeProductPickerState extends State<_NonBarcodeProductPicker> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+  final Map<String, int> _quantities = {};
 
   @override
   void dispose() {
@@ -893,12 +894,15 @@ class _NonBarcodeProductPickerState extends State<_NonBarcodeProductPicker> {
   }
 
   void _addProduct(Product product) {
-    context.read<BillingBloc>().add(AddProductToCartEvent(product));
+    final quantity = _quantities[product.id] ?? 1;
+    context.read<BillingBloc>().add(
+      AddProductToCartEvent(product, quantity: quantity),
+    );
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     messenger.showSnackBar(
       SnackBar(
-        content: Text('${product.name} added to bill'),
+        content: Text('$quantity × ${product.name} added to bill'),
         backgroundColor: Colors.green,
         behavior: SnackBarBehavior.floating,
       ),
@@ -915,7 +919,10 @@ class _NonBarcodeProductPickerState extends State<_NonBarcodeProductPicker> {
         builder: (context, state) {
           final allProducts =
               state.products
-                  .where((product) => (product.barcode ?? '').trim().isEmpty)
+                  .where(
+                    (product) =>
+                        product.isVisible != false && product.hasUsableImage,
+                  )
                   .toList()
                 ..sort(
                   (a, b) =>
@@ -927,7 +934,12 @@ class _NonBarcodeProductPickerState extends State<_NonBarcodeProductPicker> {
               ? allProducts
               : allProducts
                     .where(
-                      (product) => product.name.toLowerCase().contains(query),
+                      (product) =>
+                          product.name.toLowerCase().contains(query) ||
+                          (product.barcode ?? '').toLowerCase().contains(
+                            query,
+                          ) ||
+                          (product.sku ?? '').toLowerCase().contains(query),
                     )
                     .toList();
 
@@ -968,7 +980,7 @@ class _NonBarcodeProductPickerState extends State<_NonBarcodeProductPicker> {
                             ),
                             SizedBox(height: 2),
                             Text(
-                              'Products without barcodes',
+                              'Search products by name or code',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey,
@@ -1017,8 +1029,21 @@ class _NonBarcodeProductPickerState extends State<_NonBarcodeProductPicker> {
                           itemCount: products.length,
                           separatorBuilder: (context, index) =>
                               const SizedBox(height: 10),
-                          itemBuilder: (context, index) =>
-                              _buildProductTile(products[index]),
+                          itemBuilder: (context, index) {
+                            final product = products[index];
+                            final category =
+                                state.collections
+                                    .where(
+                                      (collection) =>
+                                          collection.slug ==
+                                          product.collectionSlug,
+                                    )
+                                    .firstOrNull
+                                    ?.name ??
+                                product.collectionSlug ??
+                                'Uncategorized';
+                            return _buildProductTile(product, category);
+                          },
                         ),
                 ),
               ],
@@ -1052,15 +1077,13 @@ class _NonBarcodeProductPickerState extends State<_NonBarcodeProductPicker> {
             ),
             const SizedBox(height: 16),
             Text(
-              hasQuery
-                  ? 'No matching products'
-                  : 'No products without barcodes',
+              hasQuery ? 'No matching products' : 'No products with images',
               textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             const SizedBox(height: 8),
             Text(
-              hasQuery ? 'Try a different search term.' : 'Add products with an empty barcode from the Products page to use them here.',
+              hasQuery ? 'Try a different product name or code.' : 'Products must have an app-visible product image to be billed here.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey[600], fontSize: 13),
             ),
@@ -1070,64 +1093,120 @@ class _NonBarcodeProductPickerState extends State<_NonBarcodeProductPicker> {
     );
   }
 
-  Widget _buildProductTile(Product product) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => _addProduct(product),
+  Widget _buildProductTile(Product product, String category) {
+    final quantity = _quantities[product.id] ?? 1;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
-          ),
-          child: Row(
+        border: Border.all(color: const Color(0xFFE5E7EB)),
+      ),
+      child: Column(
+        children: [
+          Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.inventory_2_outlined,
-                  color: AppTheme.primaryColor,
-                  size: 22,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.network(
+                  product.imageUrl!,
+                  width: 52,
+                  height: 52,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    width: 52,
+                    height: 52,
+                    color: Colors.grey[100],
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: Colors.grey[500],
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  product.name,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      product.name,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      category,
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    ),
+                    Text(
+                      '₹${product.price.toStringAsFixed(2)} · Stock ${product.stock}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '₹${product.price.toStringAsFixed(2)}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.add_circle,
-                color: AppTheme.primaryColor,
-                size: 22,
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              IconButton(
+                tooltip: 'Decrease quantity',
+                visualDensity: VisualDensity.compact,
+                onPressed: quantity <= 1
+                    ? null
+                    : () => setState(
+                        () => _quantities[product.id] = quantity - 1,
+                      ),
+                icon: const Icon(Icons.remove_circle_outline),
+              ),
+              SizedBox(
+                width: 36,
+                child: Text(
+                  '$quantity',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Increase quantity',
+                visualDensity: VisualDensity.compact,
+                onPressed: quantity >= product.stock
+                    ? null
+                    : () => setState(
+                        () => _quantities[product.id] = quantity + 1,
+                      ),
+                icon: const Icon(Icons.add_circle_outline),
+              ),
+              const SizedBox(width: 8),
+              FilledButton.icon(
+                onPressed: product.stock >= quantity
+                    ? () => _addProduct(product)
+                    : null,
+                icon: const Icon(Icons.add_shopping_cart, size: 18),
+                label: const Text('Add'),
+              ),
+            ],
+          ),
+          if (product.stock == 0)
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                'Out of stock',
+                style: TextStyle(fontSize: 11, color: Colors.red[700]),
+              ),
+            ),
+        ],
       ),
     );
   }

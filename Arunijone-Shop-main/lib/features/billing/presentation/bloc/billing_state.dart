@@ -16,6 +16,7 @@ class BillingState extends Equatable {
   final double cashGiven;
   final bool invoiceSuccess;
   final bool isSavingBill;
+  final String? savedBillId;
 
   const BillingState({
     this.cartItems = const [],
@@ -31,6 +32,7 @@ class BillingState extends Equatable {
     this.cashGiven = 0,
     this.invoiceSuccess = false,
     this.isSavingBill = false,
+    this.savedBillId,
   });
 
   double get totalAmount => cartItems.fold(0, (sum, item) => sum + item.total);
@@ -59,6 +61,8 @@ class BillingState extends Equatable {
     double? cashGiven,
     bool? invoiceSuccess,
     bool? isSavingBill,
+    String? savedBillId,
+    bool clearSavedBillId = false,
   }) {
     return BillingState(
       cartItems: cartItems ?? this.cartItems,
@@ -76,6 +80,7 @@ class BillingState extends Equatable {
       cashGiven: cashGiven ?? this.cashGiven,
       invoiceSuccess: invoiceSuccess ?? this.invoiceSuccess,
       isSavingBill: isSavingBill ?? this.isSavingBill,
+      savedBillId: clearSavedBillId ? null : (savedBillId ?? this.savedBillId),
     );
   }
 
@@ -94,5 +99,6 @@ class BillingState extends Equatable {
     cashGiven,
     invoiceSuccess,
     isSavingBill,
+    savedBillId,
   ];
 }

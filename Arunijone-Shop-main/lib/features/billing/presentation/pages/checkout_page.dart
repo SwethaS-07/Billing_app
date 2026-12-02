@@ -100,6 +100,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   customerName: state.customerName,
                   paymentMethod: state.paymentMethod,
                   cashGiven: state.cashGiven,
+                  backendBillId: state.savedBillId,
                 ),
               );
               context.read<BillingBloc>().add(ClearCartEvent());
@@ -276,10 +277,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                   onSelectionChanged: billingState.isSavingBill
                                       ? null
                                       : (Set<PaymentMethod> selected) {
-                                        context.read<BillingBloc>().add(
-                                          SetPaymentMethodEvent(selected.first),
-                                        );
-                                      },
+                                          context.read<BillingBloc>().add(
+                                            SetPaymentMethodEvent(
+                                              selected.first,
+                                            ),
+                                          );
+                                        },
                                   segments: [
                                     ButtonSegment<PaymentMethod>(
                                       value: PaymentMethod.cash,

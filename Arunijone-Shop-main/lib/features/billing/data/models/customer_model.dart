@@ -1,4 +1,5 @@
 import 'package:hive/hive.dart';
+
 import '../../../billing/domain/entities/customer.dart';
 
 part 'customer_model.g.dart'; // Hive generator
@@ -17,18 +18,23 @@ class CustomerModel extends Customer {
   @override
   @HiveField(3)
   final double dueAmount;
+  @HiveField(4)
+  @override
+  final int? backendId;
 
   const CustomerModel({
     required this.id,
     required this.name,
     required this.phone,
     this.dueAmount = 0.0,
+    this.backendId,
   }) : super(
-          id: id,
-          name: name,
-          phone: phone,
-          dueAmount: dueAmount,
-        );
+         id: id,
+         name: name,
+         phone: phone,
+         dueAmount: dueAmount,
+         backendId: backendId,
+       );
 
   factory CustomerModel.fromEntity(Customer customer) {
     return CustomerModel(
@@ -36,6 +42,7 @@ class CustomerModel extends Customer {
       name: customer.name,
       phone: customer.phone,
       dueAmount: customer.dueAmount,
+      backendId: customer.backendId,
     );
   }
 
@@ -45,6 +52,7 @@ class CustomerModel extends Customer {
       name: name,
       phone: phone,
       dueAmount: dueAmount,
+      backendId: backendId,
     );
   }
 }

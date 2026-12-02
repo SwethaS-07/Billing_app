@@ -1,6 +1,8 @@
 import 'package:billing_app/core/error/failure.dart';
 import 'package:billing_app/features/billing/domain/usecases/customer_usecases.dart';
 import 'package:billing_app/features/billing/domain/entities/pos_sale.dart';
+import 'package:billing_app/features/billing/domain/entities/customer.dart';
+import 'package:billing_app/features/billing/domain/entities/sale_transaction.dart';
 import 'package:billing_app/features/billing/domain/repositories/pos_sale_repository.dart';
 import 'package:billing_app/features/billing/presentation/bloc/billing_bloc.dart';
 import 'package:billing_app/features/product/domain/entities/product.dart';
@@ -22,6 +24,7 @@ void main() {
         slug: 'cake',
         name: 'Cake',
         price: 12.5,
+        stock: 100,
         isBackendManaged: true,
       );
 
@@ -60,7 +63,12 @@ void main() {
         (_) async => Left(ApiFailure('unused')),
         sales,
       );
-      const product = Product(id: 'local:1', name: 'Local product', price: 3);
+      const product = Product(
+        id: 'local:1',
+        name: 'Local product',
+        price: 3,
+        stock: 100,
+      );
 
       final cartLoaded = bloc.stream.firstWhere(
         (state) => state.cartItems.isNotEmpty,
@@ -87,6 +95,7 @@ void main() {
         name: 'Cake',
         sku: 'cake-sku',
         price: 12.5,
+        stock: 100,
         isBackendManaged: true,
       );
       final lookedUpValues = <String>[];
@@ -126,6 +135,19 @@ void main() {
     expect((await errorState).error, 'Product not found: UNKNOWN');
     await bloc.close();
   });
+
+  test('cart rejects quantities above the synchronized stock', () async {
+    final bloc = _createBillingBloc((_) async => Left(ApiFailure('unused')));
+    const product = Product(id: 'local:eggs', name: 'Eggs', price: 4, stock: 2);
+    final rejected = bloc.stream.firstWhere((state) => state.error != null);
+
+    bloc.add(const AddProductToCartEvent(product, quantity: 3));
+
+    final state = await rejected;
+    expect(state.cartItems, isEmpty);
+    expect(state.error, contains('Only 2 Eggs available'));
+    await bloc.close();
+  });
 }
 
 BillingBloc _createBillingBloc(
@@ -155,6 +177,23 @@ class _FakePosSaleRepository implements PosSaleRepository {
       throw StateError('connection unavailable');
     }
   }
+
+  @override
+  Future<List<Customer>> getCustomers() async => const [];
+
+  @override
+  Future<List<SaleTransaction>> getSales({
+    DateTime? from,
+    DateTime? to,
+    int? customerId,
+  }) async => const [];
+
+  @override
+  Future<void> recordPayment({
+    required String billId,
+    required String idempotencyKey,
+    required double amount,
+  }) async {}
 }
 
 class _ProductLookup implements GetProductByBarcodeOrSkuUseCase {

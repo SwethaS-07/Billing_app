@@ -187,6 +187,7 @@ void main() {
         barcode: 'LOCAL1',
         price: 5,
         stock: 3,
+        imageUrl: 'https://example.test/local.webp',
       ),
     );
     await productBox.put('backend:removed', _backendProduct('removed'));
@@ -286,6 +287,7 @@ void main() {
           barcode: 'LOCAL-BARCODE',
           price: 5,
           stock: 3,
+          imageUrl: 'https://example.test/local.webp',
         ),
       );
       await productBox.put('backend:cake', _backendProduct('cake'));
@@ -323,6 +325,7 @@ void main() {
         barcode: 'LOCAL1',
         price: 5,
         stock: 3,
+        imageUrl: 'https://example.test/local.webp',
       ),
     );
     await productBox.put('backend:cached', _backendProduct('cached'));
@@ -366,6 +369,36 @@ void main() {
 
       expect(refreshed, isEmpty);
       expect(productBox.containsKey('backend:cake'), isFalse);
+      expect(
+        lookup.fold((failure) => failure.message, (_) => null),
+        'Product not found',
+      );
+    },
+  );
+
+  test(
+    'products without usable images are excluded from app cache and lookup',
+    () async {
+      final noImage = ProductModel(
+        id: 'backend:egg',
+        name: 'Egg',
+        slug: 'egg',
+        sku: 'sku-egg',
+        price: 10,
+        stock: 20,
+        isBackendManaged: true,
+      );
+      final repository = ProductRepositoryImpl(
+        remoteDataSource: _FakeProductRemoteDataSource(
+          products: [_backendProduct('cake'), noImage],
+        ),
+      );
+
+      final products = await _productsFrom(repository.getProducts());
+      final lookup = await repository.getProductByBarcodeOrSku('sku-egg');
+
+      expect(products.map((product) => product.id), ['backend:cake']);
+      expect(productBox.containsKey('backend:egg'), isFalse);
       expect(
         lookup.fold((failure) => failure.message, (_) => null),
         'Product not found',
@@ -418,6 +451,7 @@ ProductModel _backendProduct(
   stock: stock,
   inStock: true,
   isVisible: isVisible,
+  imageUrl: 'https://example.test/$slug.webp',
   subcategorySlug: 'subcategory-$slug',
   brandSlug: 'brand-$slug',
   isBackendManaged: true,

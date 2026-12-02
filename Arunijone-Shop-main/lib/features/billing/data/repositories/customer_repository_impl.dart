@@ -1,6 +1,8 @@
 import 'package:fpdart/fpdart.dart';
+
 import '../../../../core/data/hive_database.dart';
 import '../../../../core/error/failure.dart';
+import '../../../../core/utils/phone_number_normalizer.dart';
 import '../../domain/entities/customer.dart';
 import '../../domain/repositories/customer_repository.dart';
 import '../models/customer_model.dart';
@@ -10,8 +12,9 @@ class CustomerRepositoryImpl implements CustomerRepository {
   Future<Either<Failure, Customer?>> getCustomerByPhone(String phone) async {
     try {
       final box = HiveDatabase.customerBox;
+      final normalizedPhone = normalizePhoneNumber(phone);
       final customer = box.values.firstWhere(
-        (element) => element.phone == phone,
+        (element) => normalizePhoneNumber(element.phone) == normalizedPhone,
         orElse: () => throw Exception('Customer not found'),
       );
       return Right(customer.toEntity());

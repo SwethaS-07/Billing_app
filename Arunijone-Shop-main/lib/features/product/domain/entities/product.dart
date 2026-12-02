@@ -35,6 +35,13 @@ class Product extends Equatable {
     this.isBackendManaged = false,
   });
 
+  bool get hasUsableImage {
+    final imageUri = Uri.tryParse(imageUrl?.trim() ?? '');
+    return imageUri != null &&
+        (imageUri.scheme == 'http' || imageUri.scheme == 'https') &&
+        imageUri.host.isNotEmpty;
+  }
+
   @override
   List<Object?> get props => [
     id,

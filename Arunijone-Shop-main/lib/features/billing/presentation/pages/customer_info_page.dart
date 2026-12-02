@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:permission_handler/permission_handler.dart';
 
+import '../../../../core/services/contact_picker.dart';
 import '../../../../core/utils/app_validators.dart';
+import '../../../../core/utils/phone_number_normalizer.dart';
 import '../../../../core/widgets/input_label.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/entities/customer.dart';
@@ -25,6 +28,7 @@ class _CustomerInfoPageState extends State<CustomerInfoPage> {
   Timer? _lookupDebounce;
   Customer? _matchedCustomer;
   String? _autoFilledName;
+  bool _isSelectingContact = false;
 
   @override
   void initState() {
@@ -43,7 +47,7 @@ class _CustomerInfoPageState extends State<CustomerInfoPage> {
 
   void _onPhoneChanged(String value) {
     _lookupDebounce?.cancel();
-    final phone = value.trim();
+    final phone = normalizePhoneNumber(value);
 
     if (_matchedCustomer != null) {
       setState(() => _matchedCustomer = null);
@@ -99,13 +103,73 @@ class _CustomerInfoPageState extends State<CustomerInfoPage> {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 
+    final phone = normalizePhoneNumber(_phoneController.text);
     context.read<BillingBloc>().add(
       SetCustomerFromPhoneEvent(
         name: _nameController.text.trim(),
-        phone: _phoneController.text.trim(),
+        phone: phone,
       ),
     );
     context.push('/checkout');
+  }
+
+  Future<void> _selectContact() async {
+    setState(() => _isSelectingContact = true);
+    try {
+      final result = await ContactPicker().pickContact();
+      if (!mounted) return;
+      switch (result.status) {
+        case ContactPickStatus.selected:
+          final contact = result.contact!;
+          final phone = normalizePhoneNumber(contact.phone);
+          if (!isValidNormalizedPhoneNumber(phone)) {
+            _showContactMessage(
+              'The selected contact has no valid phone number.',
+            );
+            return;
+          }
+          _nameController.text = contact.name;
+          _phoneController.text = phone;
+          _onPhoneChanged(phone);
+          break;
+        case ContactPickStatus.denied:
+          _showContactMessage(
+            'Contacts permission was denied. Enter details manually or allow access in Settings.',
+          );
+          break;
+        case ContactPickStatus.permanentlyDenied:
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text(
+                'Contacts permission is disabled. Allow it in app Settings or enter details manually.',
+              ),
+              action: SnackBarAction(
+                label: 'Settings',
+                onPressed: openAppSettings,
+              ),
+            ),
+          );
+          break;
+        case ContactPickStatus.unavailable:
+          _showContactMessage(
+            'Contact selection is unavailable on this device. Enter details manually.',
+          );
+          break;
+        case ContactPickStatus.cancelled:
+          break;
+      }
+    } catch (error) {
+      if (!mounted) return;
+      _showContactMessage('Could not open the selected contact: $error');
+    } finally {
+      if (mounted) setState(() => _isSelectingContact = false);
+    }
+  }
+
+  void _showContactMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
   }
 
   @override
@@ -177,8 +241,27 @@ class _CustomerInfoPageState extends State<CustomerInfoPage> {
                     decoration: const InputDecoration(
                       hintText: 'Enter phone number',
                     ),
-                    validator: AppValidators.required(
-                      'Please enter phone number',
+                    validator: (value) {
+                      final phone = normalizePhoneNumber(value ?? '');
+                      return isValidNormalizedPhoneNumber(phone)
+                          ? null
+                          : 'Enter a valid phone number';
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _isSelectingContact ? null : _selectContact,
+                    icon: _isSelectingContact
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.contacts_outlined),
+                    label: Text(
+                      _isSelectingContact
+                          ? 'Opening contacts…'
+                          : 'Select Contact',
                     ),
                   ),
                   if (_matchedCustomer != null) ...[

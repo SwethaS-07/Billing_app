@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/cart_item.dart';
 
@@ -14,6 +15,10 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../core/utils/printer_helper.dart';
 import '../../../../core/data/hive_database.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/phone_number_normalizer.dart';
+
+import 'package:billing_app/features/billing/data/models/customer_model.dart';
 
 import 'package:intl/intl.dart';
 
@@ -88,21 +93,41 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
   ) {
     if (state.isSavingBill) return;
     _pendingBillId = null;
-    // Clear error when adding
-    final cleanState = state.copyWith(error: null);
+    if (event.quantity <= 0) {
+      emit(state.copyWith(error: 'Enter a quantity greater than zero.'));
+      return;
+    }
 
-    final existingIndex = cleanState.cartItems.indexWhere(
+    final existingIndex = state.cartItems.indexWhere(
       (item) => item.product.id == event.product.id,
     );
+    final currentQuantity = existingIndex < 0
+        ? 0
+        : state.cartItems[existingIndex].quantity;
+    final requestedQuantity = currentQuantity + event.quantity;
+    if (requestedQuantity > event.product.stock) {
+      emit(
+        state.copyWith(
+          error:
+              'Only ${event.product.stock} ${event.product.name} available in stock.',
+        ),
+      );
+      return;
+    }
+
+    final cleanState = state.copyWith(error: null);
     if (existingIndex >= 0) {
       final existingItem = cleanState.cartItems[existingIndex];
       final backendItems = List<CartItem>.from(cleanState.cartItems);
       backendItems[existingIndex] = existingItem.copyWith(
-        quantity: existingItem.quantity + 1,
+        quantity: requestedQuantity,
       );
       emit(cleanState.copyWith(cartItems: backendItems, error: null));
     } else {
-      final newItem = CartItem(product: event.product);
+      final newItem = CartItem(
+        product: event.product,
+        quantity: event.quantity,
+      );
       emit(
         cleanState.copyWith(
           cartItems: [...cleanState.cartItems, newItem],
@@ -139,6 +164,15 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
       (item) => item.product.id == event.productId,
     );
     if (index >= 0) {
+      final product = state.cartItems[index].product;
+      if (event.quantity > product.stock) {
+        emit(
+          state.copyWith(
+            error: 'Only ${product.stock} ${product.name} available in stock.',
+          ),
+        );
+        return;
+      }
       final items = List<CartItem>.from(state.cartItems);
       items[index] = items[index].copyWith(quantity: event.quantity);
       emit(state.copyWith(cartItems: items));
@@ -157,6 +191,7 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
         isPrinting: false,
         printSuccess: false,
         invoiceSuccess: false,
+        clearSavedBillId: true,
         error: null,
       ),
     );
@@ -222,7 +257,9 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
       final customerPhone = (value['customerPhone'] as String?) ?? '';
       final matchesId = customer.id.isNotEmpty && customerId == customer.id;
       final matchesPhone =
-          customer.phone.isNotEmpty && customerPhone == customer.phone;
+          customer.phone.isNotEmpty &&
+          normalizePhoneNumber(customerPhone) ==
+              normalizePhoneNumber(customer.phone);
 
       if (matchesId || matchesPhone) total += pending;
     }
@@ -233,8 +270,14 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
   /// Due amount to use for a customer. Prefer the stored balance, falling
   /// back to unpaid bills when the profile balance is zero.
   double _currentDueFor(Customer customer) {
-    if (customer.dueAmount > 0) return customer.dueAmount;
-    return _pendingBillDue(customer);
+    final transactions = getTransactionsForCustomer(customer);
+    if (transactions.isNotEmpty) {
+      return transactions.fold(
+        0,
+        (sum, transaction) => sum + transaction.pendingAmount,
+      );
+    }
+    return customer.dueAmount;
   }
 
   Customer? _findCustomer(String customerId, String phone) {
@@ -244,7 +287,10 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     }
     if (phone.isNotEmpty) {
       for (final customer in HiveDatabase.customerBox.values) {
-        if (customer.phone == phone) return customer.toEntity();
+        if (normalizePhoneNumber(customer.phone) ==
+            normalizePhoneNumber(phone)) {
+          return customer.toEntity();
+        }
       }
     }
     return null;
@@ -285,14 +331,54 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
         }
       }
     }
-    payments.add({'amount': applied, 'date': DateTime.now().toIso8601String()});
+    final paymentId = const Uuid().v4();
+    final paidAt = DateTime.now().toIso8601String();
+    payments.add({
+      'idempotencyKey': paymentId,
+      'amount': applied,
+      'date': paidAt,
+    });
 
     final updated = Map<String, dynamic>.from(raw);
     updated['amountPaid'] = amountPaid + applied;
     updated['pendingAmount'] = pending - applied;
     updated['payments'] = payments;
     await box.put(transactionId, updated);
+
+    final backendBillId = raw['backendBillId'];
+    if (backendBillId is String && backendBillId.isNotEmpty) {
+      await HiveDatabase.paymentOutboxBox.put(paymentId, {
+        'billId': backendBillId,
+        'amount': applied,
+      });
+    }
     return applied;
+  }
+
+  Future<String?> _syncPendingPayments() async {
+    final outbox = HiveDatabase.paymentOutboxBox;
+    for (final key in outbox.keys.toList(growable: false)) {
+      final value = outbox.get(key);
+      if (value is! Map ||
+          value['billId'] is! String ||
+          value['amount'] is! num) {
+        debugPrint('[POS] Skipping malformed pending payment entry.');
+        continue;
+      }
+
+      try {
+        await posSaleRepository.recordPayment(
+          billId: value['billId'] as String,
+          idempotencyKey: key.toString(),
+          amount: (value['amount'] as num).toDouble(),
+        );
+        await outbox.delete(key);
+      } on ApiException catch (error) {
+        debugPrint('[POS] Pending payment sync failed: ${error.message}');
+        return 'Payment is saved locally; backend sync is pending: ${error.message}';
+      }
+    }
+    return null;
   }
 
   Future<void> _onRecordBillPayment(
@@ -327,9 +413,8 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     );
     if (customer == null) return;
 
-    final newDue = customer.dueAmount > 0
-        ? (customer.dueAmount > applied ? customer.dueAmount - applied : 0.0)
-        : _pendingBillDue(customer);
+    final syncWarning = await _syncPendingPayments();
+    final newDue = _currentDueFor(customer);
     final result = await updateCustomerUseCase(
       customer.copyWith(dueAmount: newDue),
     );
@@ -337,13 +422,15 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
       (failure) => emit(
         state.copyWith(
           error:
-              'Payment saved, but customer due update failed: '
-              '${failure.message}',
+              'Payment saved, but customer due update failed: ${failure.message}'
+              '${syncWarning == null ? '' : ' $syncWarning'}',
         ),
       ),
       (_) {
         if (state.customerId == customer.id) {
-          emit(state.copyWith(customerDue: newDue));
+          emit(state.copyWith(customerDue: newDue, error: syncWarning));
+        } else if (syncWarning != null) {
+          emit(state.copyWith(error: syncWarning));
         }
       },
     );
@@ -368,12 +455,18 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
       0,
       (sum, transaction) => sum + transaction.pendingAmount,
     );
-    final effectiveDue = customer.dueAmount > 0
-        ? customer.dueAmount
-        : billPending;
+    final effectiveDue = bills.isNotEmpty ? billPending : customer.dueAmount;
 
     if (effectiveDue <= 0) {
       emit(state.copyWith(error: 'No pending due for this customer.'));
+      return;
+    }
+    if (bills.isEmpty) {
+      emit(
+        state.copyWith(
+          error: 'There are no bill records available for this payment.',
+        ),
+      );
       return;
     }
     if (!event.amount.isFinite || event.amount <= 0) {
@@ -389,19 +482,24 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
       remaining -= applied;
     }
 
-    final newDue = effectiveDue > amount ? effectiveDue - amount : 0.0;
+    final syncWarning = await _syncPendingPayments();
+    final newDue = _pendingBillDue(customer);
     final result = await updateCustomerUseCase(
       customer.copyWith(dueAmount: newDue),
     );
     result.fold(
       (failure) => emit(
         state.copyWith(
-          error: 'Failed to update customer due: ${failure.message}',
+          error:
+              'Failed to update customer due: ${failure.message}'
+              '${syncWarning == null ? '' : ' $syncWarning'}',
         ),
       ),
       (_) {
         if (state.customerId == customer.id) {
-          emit(state.copyWith(customerDue: newDue));
+          emit(state.copyWith(customerDue: newDue, error: syncWarning));
+        } else if (syncWarning != null) {
+          emit(state.copyWith(error: syncWarning));
         }
       },
     );
@@ -412,7 +510,7 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     LookupCustomerByPhoneEvent event,
     Emitter<BillingState> emit,
   ) async {
-    final phone = event.phone.trim();
+    final phone = normalizePhoneNumber(event.phone);
     if (phone.isEmpty) {
       emit(state.copyWith(clearLookedUpCustomer: true));
       return;
@@ -443,7 +541,7 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     SetCustomerFromPhoneEvent event,
     Emitter<BillingState> emit,
   ) async {
-    final phone = event.phone.trim();
+    final phone = normalizePhoneNumber(event.phone);
     if (phone.isEmpty) return;
 
     final result = await getCustomerByPhoneUseCase(phone);
@@ -527,7 +625,9 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     if (existingCustomer == null) return;
 
     final updatedCustomer = existingCustomer.copyWith(
-      dueAmount: existingCustomer.dueAmount + event.amount,
+      dueAmount: getTransactionsForCustomer(existingCustomer).isNotEmpty
+          ? _pendingBillDue(existingCustomer)
+          : existingCustomer.dueAmount + event.amount,
     );
 
     final result = await updateCustomerUseCase(updatedCustomer);
@@ -572,6 +672,14 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     }
 
     final items = state.cartItems;
+    if (items.any((item) => item.quantity > item.product.stock)) {
+      emit(
+        state.copyWith(
+          error: 'A cart quantity exceeds the available stock. Refresh products and try again.',
+        ),
+      );
+      return;
+    }
     if (!state.totalAmount.isFinite ||
         state.totalAmount < 0 ||
         items.any(
@@ -604,6 +712,7 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
       state.copyWith(
         isSavingBill: true,
         invoiceSuccess: false,
+        clearSavedBillId: true,
         clearError: true,
       ),
     );
@@ -623,6 +732,12 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
                 ? 'qr'
                 : 'cash',
             amountPaid: amountPaid,
+            customerName: state.customerName.trim().isEmpty
+                ? null
+                : state.customerName.trim(),
+            customerPhone: state.customerPhone.trim().isEmpty
+                ? null
+                : normalizePhoneNumber(state.customerPhone),
             items: items
                 .map(
                   (item) => PosSaleLine(
@@ -642,6 +757,9 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
         state.copyWith(
           isSavingBill: false,
           invoiceSuccess: true,
+          savedBillId: items.any((item) => item.product.isBackendManaged)
+              ? _pendingBillId
+              : null,
           clearError: true,
         ),
       );
@@ -650,6 +768,7 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
         state.copyWith(
           isSavingBill: false,
           invoiceSuccess: false,
+          clearSavedBillId: true,
           error: 'Could not save bill: $error',
         ),
       );
@@ -758,16 +877,30 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
         )
         .toList();
 
+    final createdAt = DateTime.now();
     await transactionBox.put(key, {
       'total': event.total,
       'customerId': customerId,
-      'customerPhone': event.customerPhone,
+      'customerPhone': normalizePhoneNumber(event.customerPhone ?? ''),
       'customerName': event.customerName,
       'paymentMethod': isQrPayment ? 'qr' : 'cash',
       'amountPaid': amountPaid,
       'pendingAmount': pendingAmount,
       'items': items,
-      'date': DateTime.now().toIso8601String(),
+      'date': createdAt.toIso8601String(),
+      'backendBillId': event.backendBillId,
+      'payments': amountPaid > 0
+          ? [
+              {
+                'idempotencyKey': event.backendBillId == null
+                    ? null
+                    : 'initial:${event.backendBillId}',
+                'amount': amountPaid,
+                'date': createdAt.toIso8601String(),
+                'paymentMethod': isQrPayment ? 'qr' : 'cash',
+              },
+            ]
+          : <Map<String, dynamic>>[],
     });
 
     // If there was a cash due, add it to the customer's profile. Use the
@@ -793,6 +926,15 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     SetCustomerAbsoluteDueEvent event,
     Emitter<BillingState> emit,
   ) {
+    final customer = _selectedOrStoredCustomer(event.customerId);
+    if (customer != null && getTransactionsForCustomer(customer).isNotEmpty) {
+      emit(
+        state.copyWith(
+          error: 'Outstanding due is calculated from recorded bills.',
+        ),
+      );
+      return;
+    }
     final updated = Customer(
       id: event.customerId,
       name: event.name,
@@ -832,6 +974,151 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     return total;
   }
 
+  Future<String?> refreshRemoteLedger() async {
+    final paymentWarning = await _syncPendingPayments();
+    try {
+      final customers = await posSaleRepository.getCustomers();
+      final sales = await posSaleRepository.getSales();
+      await _mergeRemoteSales(sales);
+      await _mergeRemoteCustomers(customers);
+      return paymentWarning;
+    } on ApiException catch (error) {
+      debugPrint('[POS] Ledger refresh failed: ${error.message}');
+      final message = 'Backend ledger refresh failed: ${error.message}';
+      return paymentWarning == null ? message : '$paymentWarning $message';
+    }
+  }
+
+  Future<void> _mergeRemoteCustomers(List<Customer> remoteCustomers) async {
+    final box = HiveDatabase.customerBox;
+    for (final remote in remoteCustomers) {
+      CustomerModel? local;
+      for (final candidate in box.values) {
+        if (normalizePhoneNumber(candidate.phone) ==
+            normalizePhoneNumber(remote.phone)) {
+          local = candidate;
+          break;
+        }
+      }
+
+      if (local != null) {
+        final current = local.toEntity();
+        final updated = current.copyWith(
+          backendId: remote.backendId,
+          dueAmount: remote.dueAmount,
+          name: current.name.trim().isEmpty ? remote.name : current.name,
+        );
+        if (updated != current) {
+          await box.put(local.id, CustomerModel.fromEntity(updated));
+        }
+      } else {
+        await box.put(remote.id, CustomerModel.fromEntity(remote));
+      }
+    }
+  }
+
+  Future<void> _mergeRemoteSales(List<SaleTransaction> remoteSales) async {
+    final box = HiveDatabase.transactionBox;
+    final outbox = HiveDatabase.paymentOutboxBox;
+    for (final sale in remoteSales) {
+      final billId = sale.backendBillId;
+      if (billId == null) continue;
+
+      Object? localKey;
+      Map<dynamic, dynamic>? localValue;
+      for (final key in box.keys) {
+        final value = box.get(key);
+        if (value is Map && value['backendBillId'] == billId) {
+          localKey = key;
+          localValue = value;
+          break;
+        }
+      }
+
+      final localCustomerId = localValue?['customerId'];
+      final customerId = localCustomerId is String && localCustomerId.isNotEmpty
+          ? localCustomerId
+          : _localCustomerIdForPhone(sale.customerPhone) ?? sale.customerId;
+      final remotePaymentIds = sale.payments
+          .map((payment) => payment.idempotencyKey)
+          .whereType<String>()
+          .toSet();
+      final payments = sale.payments
+          .map(
+            (payment) => {
+              'idempotencyKey': payment.idempotencyKey,
+              'amount': payment.amount,
+              'date': payment.date.toIso8601String(),
+              'paymentMethod': payment.paymentMethod,
+            },
+          )
+          .toList();
+      var queuedPaymentCents = 0;
+      for (final key in outbox.keys) {
+        final queued = outbox.get(key);
+        if (queued is! Map ||
+            queued['billId'] != billId ||
+            remotePaymentIds.contains(key.toString()) ||
+            queued['amount'] is! num) {
+          continue;
+        }
+        final amount = (queued['amount'] as num).toDouble();
+        queuedPaymentCents += (amount * 100).round();
+        payments.add({
+          'idempotencyKey': key.toString(),
+          'amount': amount,
+          'date': DateTime.now().toIso8601String(),
+          'paymentMethod': null,
+        });
+      }
+
+      final existingName = localValue?['customerName'];
+      final existingPhone = localValue?['customerPhone'];
+      final cacheValue = <String, dynamic>{
+        'total': sale.total,
+        'customerId': customerId,
+        'customerPhone': sale.customerPhone.isNotEmpty
+            ? sale.customerPhone
+            : (existingPhone is String ? existingPhone : ''),
+        'customerName': sale.customerName.isNotEmpty
+            ? sale.customerName
+            : (existingName is String ? existingName : ''),
+        'backendCustomerId': sale.backendCustomerId,
+        'paymentMethod': sale.paymentMethod,
+        'amountPaid': sale.amountPaid + queuedPaymentCents / 100,
+        'pendingAmount': (sale.pendingAmount - queuedPaymentCents / 100).clamp(
+          0,
+          sale.total,
+        ),
+        'items': sale.items
+            .map(
+              (item) => {
+                'name': item.name,
+                'qty': item.quantity,
+                'price': item.price,
+                'total': item.total,
+              },
+            )
+            .toList(),
+        'date': sale.date.toIso8601String(),
+        'backendBillId': billId,
+        'payments': payments,
+      };
+      final cacheKey = localKey ?? 'server:$billId';
+      await box.put(cacheKey, cacheValue);
+    }
+  }
+
+  String? _localCustomerIdForPhone(String phone) {
+    if (phone.isEmpty) return null;
+    for (final customer in HiveDatabase.customerBox.values) {
+      if (normalizePhoneNumber(customer.phone) == normalizePhoneNumber(phone)) {
+        return customer.id;
+      }
+    }
+    return null;
+  }
+
   /// Completed sales, newest first. Pass [limit] to cap the number returned.
   Future<List<SaleTransaction>> getRecentTransactions({int? limit}) async {
     return _readTransactions(limit: limit);
@@ -854,7 +1141,8 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
         return true;
       }
       return customer.phone.isNotEmpty &&
-          transaction.customerPhone == customer.phone;
+          normalizePhoneNumber(transaction.customerPhone) ==
+              normalizePhoneNumber(customer.phone);
     }).toList();
     return limit == null ? transactions : transactions.take(limit).toList();
   }
@@ -915,7 +1203,9 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
         payments.add(
           SaleTransactionPayment(
             amount: (rawPayment['amount'] as num?)?.toDouble() ?? 0,
-            date: paymentDate,
+            date: paymentDate.toLocal(),
+            idempotencyKey: rawPayment['idempotencyKey'] as String?,
+            paymentMethod: rawPayment['paymentMethod'] as String?,
           ),
         );
       }
@@ -926,7 +1216,9 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
       customerName: (value['customerName'] as String?) ?? '',
       customerPhone: (value['customerPhone'] as String?) ?? '',
       customerId: (value['customerId'] as String?) ?? '',
-      date: date,
+      backendBillId: value['backendBillId'] as String?,
+      backendCustomerId: value['backendCustomerId'] as int?,
+      date: date.toLocal(),
       paymentMethod: (value['paymentMethod'] as String?) ?? 'cash',
       total: total,
       amountPaid: amountPaid,

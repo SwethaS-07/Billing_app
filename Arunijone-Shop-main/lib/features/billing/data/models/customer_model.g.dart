@@ -21,13 +21,14 @@ class CustomerModelAdapter extends TypeAdapter<CustomerModel> {
       name: fields[1] as String,
       phone: fields[2] as String,
       dueAmount: fields[3] as double,
+      backendId: fields[4] as int?,
     );
   }
 
   @override
   void write(BinaryWriter writer, CustomerModel obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -35,7 +36,9 @@ class CustomerModelAdapter extends TypeAdapter<CustomerModel> {
       ..writeByte(2)
       ..write(obj.phone)
       ..writeByte(3)
-      ..write(obj.dueAmount);
+      ..write(obj.dueAmount)
+      ..writeByte(4)
+      ..write(obj.backendId);
   }
 
   @override

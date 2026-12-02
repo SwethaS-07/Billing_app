@@ -71,6 +71,17 @@ class TransactionCard extends StatelessWidget {
                               color: Colors.grey[600],
                             ),
                           ),
+                          const SizedBox(height: 3),
+                          Text(
+                            'Bill ${transaction.billNumber}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey[600],
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ],
                       ),
                     ),
@@ -79,7 +90,7 @@ class TransactionCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          '₹${transaction.amountPaid.toStringAsFixed(2)}',
+                          '₹${transaction.total.toStringAsFixed(2)}',
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
@@ -87,7 +98,7 @@ class TransactionCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Paid',
+                          'Bill total',
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
@@ -110,45 +121,26 @@ class TransactionCard extends StatelessWidget {
                   children: [
                     _buildPaymentChip(isQrPayment),
                     const Spacer(),
-                    if (transaction.pendingAmount > 0)
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
-                            size: 14,
-                            color: Colors.red,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Pending ₹${transaction.pendingAmount.toStringAsFixed(2)}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.red,
-                            ),
-                          ),
-                        ],
-                      )
-                    else
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.check_circle_outline,
-                            size: 14,
-                            color: Colors.green[700],
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Fully paid',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.green[700],
-                            ),
-                          ),
-                        ],
+                    Text(
+                      transaction.paymentStatus,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: transaction.pendingAmount > 0
+                            ? Colors.red[700]
+                            : Colors.green[700],
                       ),
+                    ),
                   ],
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'Paid ₹${transaction.amountPaid.toStringAsFixed(2)}'
+                    '  |  Due ₹${transaction.pendingAmount.toStringAsFixed(2)}',
+                    style: TextStyle(fontSize: 11, color: Colors.grey[700]),
+                  ),
                 ),
               ],
             ),

@@ -6,6 +6,7 @@ import * as m0002 from "./migrations/0002-drop-pages.js";
 import * as m0003 from "./migrations/0003-stock-quantity.js";
 import * as m0004 from "./migrations/0004-pos-sales.js";
 import * as m0005 from "./migrations/0005-product-visibility-and-optional-sku.js";
+import * as m0006 from "./migrations/0006-pos-customer-ledger.js";
 
 /** Migrations are listed explicitly so they bundle cleanly and run in a fixed order. */
 const migrations = [
@@ -14,6 +15,7 @@ const migrations = [
   { name: "0003-stock-quantity", ...m0003 },
   { name: "0004-pos-sales", ...m0004 },
   { name: "0005-product-visibility-and-optional-sku", ...m0005 },
+  { name: "0006-pos-customer-ledger", ...m0006 },
 ];
 
 export const umzug = new Umzug({

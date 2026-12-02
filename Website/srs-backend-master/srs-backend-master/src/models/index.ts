@@ -393,6 +393,8 @@ export class Sale extends Model<InferAttributes<Sale>, InferCreationAttributes<S
   declare billId: string;
   declare requestHash: string;
   declare posDeviceId: ForeignKey<PosDevice["id"]>;
+  declare customerId: ForeignKey<PosCustomer["id"]> | null;
+  declare ledgered: CreationOptional<boolean>;
   declare paymentMethod: "cash" | "qr";
   declare total: number;
   declare amountPaid: number;
@@ -401,6 +403,8 @@ export class Sale extends Model<InferAttributes<Sale>, InferCreationAttributes<S
   declare updatedAt: CreationOptional<Date>;
 
   declare items?: NonAttribute<SaleItem[]>;
+  declare payments?: NonAttribute<SalePayment[]>;
+  declare customer?: NonAttribute<PosCustomer | null>;
 }
 
 Sale.init(
@@ -409,6 +413,8 @@ Sale.init(
     billId: { type: DataTypes.UUID, allowNull: false, unique: true },
     requestHash: { type: DataTypes.STRING(64), allowNull: false },
     posDeviceId: { type: DataTypes.INTEGER, allowNull: false },
+    customerId: { type: DataTypes.INTEGER, allowNull: true },
+    ledgered: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     paymentMethod: { type: DataTypes.STRING(20), allowNull: false },
     total: {
       type: DataTypes.DECIMAL(12, 2),
@@ -435,6 +441,68 @@ Sale.init(
     updatedAt: DataTypes.DATE,
   },
   { sequelize, tableName: "sales", indexes: [{ unique: true, fields: ["bill_id"] }] },
+);
+
+export class PosCustomer extends Model<
+  InferAttributes<PosCustomer>,
+  InferCreationAttributes<PosCustomer>
+> {
+  declare id: CreationOptional<number>;
+  declare name: string;
+  declare phone: string;
+  declare phoneNormalized: string;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
+
+  declare sales?: NonAttribute<Sale[]>;
+}
+
+PosCustomer.init(
+  {
+    id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+    name: { type: DataTypes.STRING(200), allowNull: false },
+    phone: { type: DataTypes.STRING(40), allowNull: false },
+    phoneNormalized: { type: DataTypes.STRING(15), allowNull: false, unique: true },
+    createdAt: DataTypes.DATE,
+    updatedAt: DataTypes.DATE,
+  },
+  { sequelize, tableName: "pos_customers" },
+);
+
+export class SalePayment extends Model<
+  InferAttributes<SalePayment>,
+  InferCreationAttributes<SalePayment>
+> {
+  declare id: CreationOptional<number>;
+  declare saleId: ForeignKey<Sale["id"]>;
+  declare idempotencyKey: string;
+  declare amount: number;
+  declare paymentMethod: "cash" | "qr" | null;
+  declare paidAt: Date;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
+
+  declare sale?: NonAttribute<Sale>;
+}
+
+SalePayment.init(
+  {
+    id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+    saleId: { type: DataTypes.INTEGER, allowNull: false },
+    idempotencyKey: { type: DataTypes.STRING(80), allowNull: false, unique: true },
+    amount: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      get() {
+        return Number(this.getDataValue("amount"));
+      },
+    },
+    paymentMethod: { type: DataTypes.STRING(20), allowNull: true },
+    paidAt: { type: DataTypes.DATE, allowNull: false },
+    createdAt: DataTypes.DATE,
+    updatedAt: DataTypes.DATE,
+  },
+  { sequelize, tableName: "sale_payments", indexes: [{ fields: ["sale_id", "paid_at"] }] },
 );
 
 export class SaleItem extends Model<InferAttributes<SaleItem>, InferCreationAttributes<SaleItem>> {
@@ -568,8 +636,12 @@ Product.hasMany(ProductSpec, { as: "specs", foreignKey: "productId", ...cascade 
 
 PosDevice.hasMany(Sale, { as: "sales", foreignKey: "posDeviceId", ...restrict });
 Sale.belongsTo(PosDevice, { as: "device", foreignKey: "posDeviceId", ...restrict });
+PosCustomer.hasMany(Sale, { as: "sales", foreignKey: "customerId", ...setNull });
+Sale.belongsTo(PosCustomer, { as: "customer", foreignKey: "customerId", ...setNull });
 Sale.hasMany(SaleItem, { as: "items", foreignKey: "saleId", ...cascade });
 SaleItem.belongsTo(Sale, { as: "sale", foreignKey: "saleId", ...cascade });
+Sale.hasMany(SalePayment, { as: "payments", foreignKey: "saleId", ...cascade });
+SalePayment.belongsTo(Sale, { as: "sale", foreignKey: "saleId", ...cascade });
 Product.hasMany(SaleItem, { as: "saleItems", foreignKey: "productId", ...setNull });
 SaleItem.belongsTo(Product, { as: "product", foreignKey: "productId", ...setNull });
 

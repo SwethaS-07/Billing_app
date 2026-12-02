@@ -13,6 +13,7 @@ class HiveDatabase {
   static const String settingsBoxName = 'settings';
   static const String customerBoxName = 'customers';
   static const String transactionBoxName = 'transactions';
+  static const String paymentOutboxBoxName = 'payment_outbox';
 
   static Future<void> init() async {
     await Hive.initFlutter();
@@ -33,6 +34,7 @@ class HiveDatabase {
     await Hive.openBox(
       transactionBoxName,
     ); // Generic box for daily transactions
+    await Hive.openBox(paymentOutboxBoxName);
   }
 
   static Box<ProductModel> get productBox =>
@@ -44,4 +46,5 @@ class HiveDatabase {
   static Box<CustomerModel> get customerBox =>
       Hive.box<CustomerModel>(customerBoxName);
   static Box get transactionBox => Hive.box(transactionBoxName);
+  static Box get paymentOutboxBox => Hive.box(paymentOutboxBoxName);
 }

@@ -34,6 +34,7 @@ void main() {
           name: 'Empty Product',
           price: 4,
           stock: 0,
+          imageUrl: 'https://example.test/empty.webp',
           isBackendManaged: true,
         ),
         Product(
@@ -42,6 +43,15 @@ void main() {
           name: 'Low Product',
           price: 5,
           stock: 5,
+          imageUrl: 'https://example.test/low.webp',
+          isBackendManaged: true,
+        ),
+        Product(
+          id: 'backend:no-image',
+          slug: 'no-image',
+          name: 'Image-less Product',
+          price: 2,
+          stock: 2,
           isBackendManaged: true,
         ),
       ],
@@ -76,7 +86,8 @@ void main() {
     expect(find.text('Stock: 5'), findsOneWidget);
     expect(find.text('Low stock'), findsOneWidget);
     expect(find.text('Cakes'), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget);
+    expect(find.text('Image-less Product'), findsNothing);
+    expect(find.byType(Image), findsNWidgets(3));
   });
 }
 

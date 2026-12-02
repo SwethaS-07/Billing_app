@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/data/hive_database.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -59,10 +60,18 @@ class CustomerDetailsSheet extends StatelessWidget {
       0,
       (sum, transaction) => sum + transaction.pendingAmount,
     );
-    final pendingDue = customer.dueAmount > 0
-        ? customer.dueAmount
-        : transactionPending;
-    final recentTransactions = transactions.take(5).toList();
+    final pendingDue = transactions.isNotEmpty
+        ? transactionPending
+        : customer.dueAmount;
+    final groupedTransactions = <DateTime, List<SaleTransaction>>{};
+    for (final transaction in transactions) {
+      final date = DateTime(
+        transaction.date.year,
+        transaction.date.month,
+        transaction.date.day,
+      );
+      groupedTransactions.putIfAbsent(date, () => []).add(transaction);
+    }
 
     return Container(
       constraints: BoxConstraints(
@@ -137,18 +146,42 @@ class CustomerDetailsSheet extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    if (recentTransactions.isEmpty)
+                    if (transactions.isEmpty)
                       _buildEmptyTransactions()
                     else
-                      ...recentTransactions.map(
-                        (transaction) =>
-                            TransactionCard(transaction: transaction),
+                      ...groupedTransactions.entries.map(
+                        (entry) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: 8,
+                                bottom: 10,
+                              ),
+                              child: Text(
+                                DateFormat('EEEE, d MMM yyyy')
+                                    .format(entry.key),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                            ...entry.value.map(
+                              (transaction) =>
+                                  TransactionCard(transaction: transaction),
+                            ),
+                          ],
+                        ),
                       ),
                   ],
                 ),
               ),
             ),
-            if (pendingDue > 0) ...[
+            if (pendingDue > 0 &&
+                transactions.any(
+                  (transaction) => transaction.pendingAmount > 0,
+                )) ...[
               const Divider(height: 1),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),

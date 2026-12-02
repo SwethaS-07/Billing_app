@@ -29,7 +29,9 @@ class ProductRepositoryImpl implements ProductRepository {
       }
       final remoteProducts = await remoteDataSource.getProducts();
       await _replaceBackendProducts(remoteProducts);
-      if (remoteProducts.isEmpty &&
+      if (!remoteProducts.any(
+            (product) => product.isVisible != false && product.hasUsableImage,
+          ) &&
           _cachedProducts().any((product) => !product.isBackendManaged)) {
         syncWarning = _appendWarning(
           syncWarning,
@@ -82,7 +84,8 @@ class ProductRepositoryImpl implements ProductRepository {
       final box = HiveDatabase.productBox;
       final visibleProducts = box.values.where(
         (candidate) =>
-            !candidate.isBackendManaged || candidate.isVisible != false,
+            candidate.hasUsableImage &&
+            (!candidate.isBackendManaged || candidate.isVisible != false),
       );
       ProductModel? product;
       for (final candidate in visibleProducts) {
@@ -172,7 +175,8 @@ class ProductRepositoryImpl implements ProductRepository {
     final box = HiveDatabase.productBox;
     final productsById = {
       for (final product in products)
-        if (product.isVisible != false) product.id: product,
+        if (product.isVisible != false && product.hasUsableImage)
+          product.id: product,
     };
     await box.putAll(productsById);
 
@@ -189,7 +193,9 @@ class ProductRepositoryImpl implements ProductRepository {
   List<Product> _cachedProducts() {
     return HiveDatabase.productBox.values
         .where(
-          (product) => !product.isBackendManaged || product.isVisible != false,
+          (product) =>
+              product.hasUsableImage &&
+              (!product.isBackendManaged || product.isVisible != false),
         )
         .map((product) => product.toEntity())
         .toList(growable: false);
