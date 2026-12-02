@@ -37,6 +37,7 @@ class MyApp extends StatelessWidget {
             getCustomerByPhoneUseCase: di.sl(),
             addCustomerUseCase: di.sl(),
             updateCustomerUseCase: di.sl(),
+            posSaleRepository: di.sl(),
           ),
         ),
         BlocProvider<PrinterBloc>(

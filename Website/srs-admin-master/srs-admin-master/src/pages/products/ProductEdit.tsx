@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { App, Button, Card, Col, Empty, Form, Input, InputNumber, Popconfirm, Row, Select, Space, Spin, Switch, Tabs, Tag, Typography } from "antd";
+import { App, Button, Card, Checkbox, Col, Empty, Form, Input, InputNumber, Popconfirm, Row, Select, Space, Spin, Switch, Tabs, Tag, Typography } from "antd";
 import { CopyOutlined, DeleteOutlined, ExportOutlined, PictureOutlined, PlusOutlined, SaveOutlined } from "@ant-design/icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -38,9 +38,10 @@ export default function ProductEdit() {
         subcategoryId: null,
         brandId: null,
         price: undefined,
-        inStock: true,
+        stock: 0,
         isNew: true,
-        active: true,
+        showOnWebsite: true,
+        showInApp: true,
         images: [],
         specs: [],
         faqs: [],
@@ -54,7 +55,7 @@ export default function ProductEdit() {
   const save = useMutation({
     mutationFn: async (v: Record<string, unknown>) => (isNew ? (await api.post<Product>("/products", v)).data : (await api.put<Product>(`/products/${id}`, v)).data),
     onSuccess: (p) => {
-      message.success("Saved — the website updates on next refresh");
+      message.success("Saved — platform visibility updates on refresh");
       void qc.invalidateQueries({ queryKey: ["products"] });
       void qc.invalidateQueries({ queryKey: ["product", String(p.id)] });
       if (isNew) navigate(`/products/${p.id}`, { replace: true });
@@ -75,7 +76,7 @@ export default function ProductEdit() {
   const duplicate = useMutation({
     mutationFn: async () => (await api.post<Product>(`/products/${id}/duplicate`)).data,
     onSuccess: (p) => {
-      message.success("Copy created (hidden)");
+      message.success("Copy created (hidden on both platforms)");
       navigate(`/products/${p.id}`);
     },
     onError: (e) => message.error(errorMessage(e)),
@@ -87,16 +88,17 @@ export default function ProductEdit() {
     save.mutate({
       name: v.name,
       slug: v.slug,
-      sku: v.sku,
+      sku: typeof v.sku === "string" && v.sku.trim() ? v.sku.trim() : null,
       categoryId: v.categoryId,
       subcategoryId: v.subcategoryId ?? null,
       brandId: v.brandId ?? null,
       price: Number(v.price),
+      stock: Number(v.stock),
       shortDescription: v.shortDescription ?? "",
       description: v.description ?? "",
-      inStock: v.inStock,
       isNew: v.isNew,
-      active: v.active,
+      showOnWebsite: v.showOnWebsite ?? true,
+      showInApp: v.showInApp ?? true,
       seoTitle: v.seoTitle ?? "",
       seoDescription: v.seoDescription ?? "",
       images: (v.images ?? []).map((i) => ({ id: i.id, mediaId: i.mediaId, alt: i.alt ?? "" })),
@@ -162,8 +164,8 @@ export default function ProductEdit() {
                         </Form.Item>
                       </Col>
                       <Col xs={24} md={10}>
-                        <Form.Item name="sku" label="SKU" rules={[{ required: true }]}>
-                          <Input />
+                        <Form.Item name="sku" label="SKU (optional)">
+                          <Input allowClear />
                         </Form.Item>
                       </Col>
                     </Row>
@@ -201,12 +203,22 @@ export default function ProductEdit() {
                         parser={(v) => Number(String(v ?? "").replace(/[^\d.]/g, ""))}
                       />
                     </Form.Item>
+                    <Form.Item
+                      name="stock"
+                      label="Stock quantity"
+                      rules={[
+                        { required: true, message: "Enter a stock quantity" },
+                        { type: "number", min: 0, max: 2_147_483_647, message: "Enter a whole quantity of 0 or more" },
+                      ]}
+                    >
+                      <InputNumber<number> min={0} max={2_147_483_647} precision={0} step={1} style={{ width: "100%" }} />
+                    </Form.Item>
                     <Space orientation="vertical">
-                      <Form.Item name="active" valuePropName="checked" noStyle>
-                        <Switch checkedChildren="Visible" unCheckedChildren="Hidden" />
+                      <Form.Item name="showOnWebsite" valuePropName="checked" noStyle>
+                        <Checkbox>Customer Website</Checkbox>
                       </Form.Item>
-                      <Form.Item name="inStock" valuePropName="checked" noStyle>
-                        <Switch checkedChildren="In stock" unCheckedChildren="Sold out" />
+                      <Form.Item name="showInApp" valuePropName="checked" noStyle>
+                        <Checkbox>Flutter Billing App</Checkbox>
                       </Form.Item>
                       <Form.Item name="isNew" valuePropName="checked" noStyle>
                         <Switch checkedChildren="New" unCheckedChildren="Not new" />

@@ -40,7 +40,7 @@ export type ProductSpec = { label: string; value: string };
 
 export type Product = {
   slug: string;
-  sku: string;
+  sku: string | null;
   name: string;
   collection: string;
   /** Slug of one of the collection's `subcategories` */

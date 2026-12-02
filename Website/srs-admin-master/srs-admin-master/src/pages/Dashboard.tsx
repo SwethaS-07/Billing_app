@@ -141,8 +141,8 @@ export default function Dashboard() {
                 </div>
                 {(c?.outOfStock ?? 0) > 0 && (
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span>Sold-out products</span>
-                    <Link to="/products?status=active">
+                    <span>Out-of-stock products</span>
+                    <Link to="/products?status=active&inventory=out">
                       <Tag color="orange" style={{ margin: 0 }}>
                         {c?.outOfStock}
                       </Tag>

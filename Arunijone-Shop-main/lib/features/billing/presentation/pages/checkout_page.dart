@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
 
 import '../../../shop/presentation/bloc/shop_bloc.dart';
+import '../../../product/presentation/bloc/product_bloc.dart';
 import '../bloc/billing_bloc.dart';
 import '../../domain/entities/cart_item.dart';
 
@@ -37,6 +38,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       canPop: false,
       onPopInvokedWithResult: (bool didPop, dynamic result) {
         if (didPop) return;
+        if (context.read<BillingBloc>().state.isSavingBill) return;
         context.read<BillingBloc>().add(ClearCartEvent());
         context.go('/');
       },
@@ -56,6 +58,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
               color: Theme.of(context).primaryColor,
             ),
             onPressed: () {
+              if (context.read<BillingBloc>().state.isSavingBill) return;
               context.read<BillingBloc>().add(ClearCartEvent());
               context.go('/');
             },
@@ -63,6 +66,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
         ),
         body: BlocConsumer<BillingBloc, BillingState>(
           listener: (context, state) {
+            if (state.error != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.error!),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            }
             if (state.printSuccess) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -72,6 +83,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
               );
             }
             if (state.invoiceSuccess) {
+              context.read<ProductBloc>().add(LoadProducts());
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Bill saved successfully'),
@@ -261,8 +273,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                 // Payment method toggle
                                 SegmentedButton<PaymentMethod>(
                                   selected: {billingState.paymentMethod},
-                                  onSelectionChanged:
-                                      (Set<PaymentMethod> selected) {
+                                  onSelectionChanged: billingState.isSavingBill
+                                      ? null
+                                      : (Set<PaymentMethod> selected) {
                                         context.read<BillingBloc>().add(
                                           SetPaymentMethodEvent(selected.first),
                                         );
@@ -366,7 +379,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             },
                             label: 'Save Bill',
                             icon: Icons.save,
-                            isLoading: billingState.isPrinting,
+                            isLoading: billingState.isSavingBill,
                           ),
                         ],
                       ),
@@ -439,6 +452,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 vertical: 14,
               ),
             ),
+            enabled: !state.isSavingBill,
             onChanged: (value) {
               final amount = double.tryParse(value.trim()) ?? 0;
               context.read<BillingBloc>().add(SetCashGivenEvent(amount));

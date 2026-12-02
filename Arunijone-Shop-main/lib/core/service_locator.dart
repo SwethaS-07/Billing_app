@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
 
 import 'network/dio_client.dart';
+import 'network/pos_device_token_store.dart';
 import '../../features/product/data/repositories/product_repository_impl.dart';
 import '../../features/product/data/datasources/product_remote_data_source.dart';
 import '../../features/product/domain/repositories/product_repository.dart';
@@ -15,7 +16,9 @@ import '../../features/settings/data/repositories/printer_repository_impl.dart';
 import '../../features/settings/domain/repositories/printer_repository.dart';
 import '../../features/settings/presentation/bloc/printer_bloc.dart';
 import '../../features/billing/data/repositories/customer_repository_impl.dart';
+import '../../features/billing/data/repositories/pos_sale_repository_impl.dart';
 import '../../features/billing/domain/repositories/customer_repository.dart';
+import '../../features/billing/domain/repositories/pos_sale_repository.dart';
 import '../../features/billing/domain/usecases/customer_usecases.dart';
 
 final sl = GetIt.instance;
@@ -23,6 +26,15 @@ final sl = GetIt.instance;
 Future<void> init() async {
   // Features - Product
   sl.registerLazySingleton<Dio>(createDioClient);
+  sl.registerLazySingleton<PosDeviceTokenStore>(
+    () => const PosDeviceTokenStore(),
+  );
+  sl.registerLazySingleton<PosDeviceTokenReader>(
+    () => sl<PosDeviceTokenStore>(),
+  );
+  sl.registerLazySingleton<PosSaleRepository>(
+    () => PosSaleRepositoryImpl(dio: sl(), tokenStore: sl()),
+  );
   sl.registerLazySingleton<ProductRemoteDataSource>(
     () => ProductRemoteDataSourceImpl(dio: sl()),
   );

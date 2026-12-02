@@ -47,7 +47,7 @@ void main() {
 
   test('Dio source maps product and collection response arrays', () async {
     final adapter = _JsonResponseAdapter({
-      '/api/v1/public/products': [
+      '/api/v1/public/app-products': [
         {
           'slug': 'cake',
           'sku': '5427689',
@@ -56,7 +56,9 @@ void main() {
           'subcategory': 'cupcakes',
           'brand': 'local-brand',
           'price': 20,
+          'stock': 15,
           'inStock': true,
+          'showInApp': true,
           'images': [
             {'src': 'http://localhost:4000/cake.webp'},
           ],
@@ -89,7 +91,7 @@ void main() {
     final collections = await source.getCollections();
 
     expect(adapter.requestPaths, [
-      '/api/v1/public/products',
+      '/api/v1/public/app-products',
       '/api/v1/public/collections',
     ]);
     expect(products.single.id, 'backend:cake');
@@ -101,7 +103,7 @@ void main() {
     expect(products.single.brandSlug, 'local-brand');
     expect(products.single.isVisible, isTrue);
     expect(products.single.price, 20);
-    expect(products.single.stock, 0);
+    expect(products.single.stock, 15);
     expect(products.single.inStock, isTrue);
     expect(
       products.single.imageUrl,
@@ -121,12 +123,12 @@ void main() {
   test('Dio source reports non-success HTTP responses', () async {
     final adapter = _JsonResponseAdapter(
       {
-        '/api/v1/public/products': {
+        '/api/v1/public/app-products': {
           'error': 'Catalog service unavailable',
           'details': {'reason': 'maintenance'},
         },
       },
-      statusCodes: {'/api/v1/public/products': 503},
+      statusCodes: {'/api/v1/public/app-products': 503},
     );
     final dio = Dio(BaseOptions(baseUrl: 'http://backend.test/api/v1/public/'))
       ..httpClientAdapter = adapter;
@@ -224,6 +226,55 @@ void main() {
     expect(syncedCollections.single.brands.single.name, 'Local Brand');
   });
 
+  test('a server refresh replaces a stale cached stock quantity', () async {
+    await productBox.put('backend:cake', _backendProduct('cake', stock: 50));
+    final repository = ProductRepositoryImpl(
+      remoteDataSource: _FakeProductRemoteDataSource(
+        products: [_backendProduct('cake', stock: 40)],
+      ),
+    );
+
+    final refreshed = await _productsFrom(repository.getProducts());
+
+    expect(refreshed.single.stock, 40);
+    expect(productBox.get('backend:cake')!.stock, 40);
+
+    final secondRefresh = await _productsFrom(
+      ProductRepositoryImpl(
+        remoteDataSource: _FakeProductRemoteDataSource(
+          products: [_backendProduct('cake', stock: 15)],
+        ),
+      ).getProducts(),
+    );
+    expect(secondRefresh.single.stock, 15);
+    expect(productBox.get('backend:cake')!.stock, 15);
+  });
+
+  test('API product without a numeric stock quantity is rejected', () {
+    expect(
+      () => ProductModel.fromApiJson({
+        'slug': 'cake',
+        'name': 'Cake',
+        'price': 20,
+      }),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('API product accepts a missing SKU and preserves app visibility', () {
+    final product = ProductModel.fromApiJson({
+      'slug': 'cake',
+      'name': 'Cake',
+      'price': 20,
+      'stock': 15,
+      'sku': null,
+      'showInApp': false,
+    });
+
+    expect(product.sku, isNull);
+    expect(product.isVisible, isFalse);
+  });
+
   test(
     'lookup resolves barcode and backend SKU and rejects unknown scans',
     () async {
@@ -263,31 +314,62 @@ void main() {
     },
   );
 
+  test('empty API responses remove backend products but retain local products and collections', () async {
+    await productBox.put(
+      'manual-1',
+      const ProductModel(
+        id: 'manual-1',
+        name: 'Local product',
+        barcode: 'LOCAL1',
+        price: 5,
+        stock: 3,
+      ),
+    );
+    await productBox.put('backend:cached', _backendProduct('cached'));
+    await collectionBox.put('cached', _collection('cached'));
+    final repository = ProductRepositoryImpl(
+      remoteDataSource: _FakeProductRemoteDataSource(),
+    );
+
+    final result = await repository.getProducts();
+    final syncResult = result.fold(
+      (failure) => throw StateError(failure.message),
+      (value) => value,
+    );
+    final collections = await repository.getCollections();
+
+    expect(syncResult.products.map((product) => product.id), ['manual-1']);
+    expect(
+      syncResult.syncWarning,
+      contains('no app-visible products; local products were retained'),
+    );
+    expect(productBox.containsKey('backend:cached'), isFalse);
+    final cachedCollections = collections.fold(
+      (failure) => throw StateError(failure.message),
+      (value) => value,
+    );
+    expect(cachedCollections.single.slug, 'cached');
+  });
+
   test(
-    'empty API responses do not erase cached products or collections',
+    'app-hidden products are removed from cache and barcode/SKU lookup',
     () async {
-      await productBox.put('backend:cached', _backendProduct('cached'));
-      await collectionBox.put('cached', _collection('cached'));
+      await productBox.put('backend:cake', _backendProduct('cake'));
       final repository = ProductRepositoryImpl(
-        remoteDataSource: _FakeProductRemoteDataSource(),
+        remoteDataSource: _FakeProductRemoteDataSource(
+          products: [_backendProduct('cake', isVisible: false)],
+        ),
       );
 
-      final result = await repository.getProducts();
-      final syncResult = result.fold(
-        (failure) => throw StateError(failure.message),
-        (value) => value,
-      );
-      final collections = await repository.getCollections();
+      final refreshed = await _productsFrom(repository.getProducts());
+      final lookup = await repository.getProductByBarcodeOrSku('sku-cake');
 
-      expect(syncResult.products.map((product) => product.id), [
-        'backend:cached',
-      ]);
-      expect(syncResult.syncWarning, contains('cached products were retained'));
-      final cachedCollections = collections.fold(
-        (failure) => throw StateError(failure.message),
-        (value) => value,
+      expect(refreshed, isEmpty);
+      expect(productBox.containsKey('backend:cake'), isFalse);
+      expect(
+        lookup.fold((failure) => failure.message, (_) => null),
+        'Product not found',
       );
-      expect(cachedCollections.single.slug, 'cached');
     },
   );
 
@@ -322,16 +404,20 @@ void main() {
   );
 }
 
-ProductModel _backendProduct(String slug) => ProductModel(
+ProductModel _backendProduct(
+  String slug, {
+  int stock = 0,
+  bool isVisible = true,
+}) => ProductModel(
   id: 'backend:$slug',
   name: slug,
   slug: slug,
   sku: 'sku-$slug',
   collectionSlug: 'collection-$slug',
   price: 10,
-  stock: 0,
+  stock: stock,
   inStock: true,
-  isVisible: true,
+  isVisible: isVisible,
   subcategorySlug: 'subcategory-$slug',
   brandSlug: 'brand-$slug',
   isBackendManaged: true,

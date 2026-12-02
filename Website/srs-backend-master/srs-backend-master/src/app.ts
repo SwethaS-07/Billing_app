@@ -8,6 +8,7 @@ import { logger } from "./lib/logger.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import { adminRouter } from "./routes/admin/index.js";
 import { publicRouter } from "./routes/public.js";
+import { posRouter } from "./routes/pos.js";
 import { UPLOAD_DIR } from "./services/storage/local.js";
 
 export function createApp() {
@@ -38,6 +39,7 @@ export function createApp() {
   }
 
   app.use("/api/v1/public", publicRouter);
+  app.use("/api/v1/pos", posRouter);
   app.use("/api/v1/admin", adminRouter);
 
   app.use(notFoundHandler);

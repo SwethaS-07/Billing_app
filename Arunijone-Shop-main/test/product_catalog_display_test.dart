@@ -24,7 +24,24 @@ void main() {
           sku: '5427689',
           collectionSlug: 'cakes',
           price: 20,
+          stock: 15,
           imageUrl: 'https://example.test/chocolate-cake.webp',
+          isBackendManaged: true,
+        ),
+        Product(
+          id: 'backend:empty',
+          slug: 'empty',
+          name: 'Empty Product',
+          price: 4,
+          stock: 0,
+          isBackendManaged: true,
+        ),
+        Product(
+          id: 'backend:low',
+          slug: 'low',
+          name: 'Low Product',
+          price: 5,
+          stock: 5,
           isBackendManaged: true,
         ),
       ],
@@ -52,6 +69,12 @@ void main() {
     expect(find.text('SKU: 5427689'), findsOneWidget);
     expect(find.text('Category: Cakes'), findsOneWidget);
     expect(find.text('₹20.00'), findsOneWidget);
+    expect(find.text('Stock: 15'), findsOneWidget);
+    expect(find.text('In stock'), findsOneWidget);
+    expect(find.text('Stock: 0'), findsOneWidget);
+    expect(find.text('Out of stock'), findsOneWidget);
+    expect(find.text('Stock: 5'), findsOneWidget);
+    expect(find.text('Low stock'), findsOneWidget);
     expect(find.text('Cakes'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
   });

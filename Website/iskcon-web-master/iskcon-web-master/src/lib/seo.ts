@@ -92,7 +92,7 @@ export function productJsonLd(product: Product, site: Site, collection?: Collect
     "@type": "Product",
     "@id": `${url}#product`,
     name: product.name,
-    sku: product.sku,
+    ...(product.sku ? { sku: product.sku } : {}),
     description: product.description,
     url,
     image: product.images.map((i) => absoluteUrl(i.src)),

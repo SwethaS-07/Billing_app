@@ -108,6 +108,7 @@ class ProductModel extends Product {
     final slug = json['slug'];
     final name = json['name'];
     final price = json['price'];
+    final rawStock = json['stock'];
     if (slug is! String || slug.isEmpty) {
       throw const FormatException('Product response is missing a slug.');
     }
@@ -116,6 +117,11 @@ class ProductModel extends Product {
     }
     if (price is! num) {
       throw FormatException('Product "$slug" is missing a numeric price.');
+    }
+    if (rawStock is! int || rawStock < 0) {
+      throw FormatException(
+        'Product "$slug" is missing a valid stock quantity.',
+      );
     }
 
     final rawImages = json['images'];
@@ -133,6 +139,7 @@ class ProductModel extends Product {
     final rawSubcategory = json['subcategory'];
     final rawBrand = json['brand'];
     final rawInStock = json['inStock'];
+    final rawShowInApp = json['showInApp'];
 
     return ProductModel(
       id: 'backend:$slug',
@@ -143,10 +150,10 @@ class ProductModel extends Product {
       subcategorySlug: rawSubcategory is String ? rawSubcategory : null,
       brandSlug: rawBrand is String ? rawBrand : null,
       price: price.toDouble(),
-      stock: 0,
+      stock: rawStock,
       imageUrl: imageUrl,
       inStock: rawInStock is bool ? rawInStock : null,
-      isVisible: true,
+      isVisible: rawShowInApp is bool ? rawShowInApp : true,
       isBackendManaged: true,
     );
   }

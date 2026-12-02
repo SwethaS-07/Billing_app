@@ -39,7 +39,7 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
   @override
   Future<List<ProductModel>> getProducts() {
     return _getList(
-      'products',
+      'app-products',
       (json) => ProductModel.fromApiJson(
         json,
         resolveMediaUrl: ApiConfig.resolveMediaUrl,

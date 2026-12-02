@@ -246,7 +246,7 @@ CategoryBrand.init(
 export class Product extends Model<InferAttributes<Product>, InferCreationAttributes<Product>> {
   declare id: CreationOptional<number>;
   declare slug: string;
-  declare sku: string;
+  declare sku: string | null;
   declare name: string;
   declare categoryId: ForeignKey<Category["id"]>;
   /** Optional: a product may sit directly under its category */
@@ -254,11 +254,14 @@ export class Product extends Model<InferAttributes<Product>, InferCreationAttrib
   declare brandId: ForeignKey<Brand["id"]> | null;
   /** Base price in INR */
   declare price: number;
+  declare stock: CreationOptional<number>;
   declare shortDescription: CreationOptional<string>;
   declare description: CreationOptional<string>;
   declare inStock: CreationOptional<boolean>;
   declare isNew: CreationOptional<boolean>;
   declare active: CreationOptional<boolean>;
+  declare showOnWebsite: CreationOptional<boolean>;
+  declare showInApp: CreationOptional<boolean>;
   declare position: CreationOptional<number>;
   declare seoTitle: CreationOptional<string>;
   declare seoDescription: CreationOptional<string>;
@@ -276,7 +279,7 @@ Product.init(
   {
     id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
     slug: { type: DataTypes.STRING(160), allowNull: false, unique: true },
-    sku: { type: DataTypes.STRING(64), allowNull: false, unique: true },
+    sku: { type: DataTypes.STRING(64), allowNull: true, unique: true },
     name: { type: DataTypes.STRING(200), allowNull: false },
     categoryId: { type: DataTypes.INTEGER, allowNull: false },
     subcategoryId: { type: DataTypes.INTEGER, allowNull: true },
@@ -289,11 +292,19 @@ Product.init(
         return Number(this.getDataValue("price"));
       },
     },
+    stock: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
+      validate: { min: 0, max: 2_147_483_647 },
+    },
     shortDescription: { type: DataTypes.STRING(500), allowNull: false, defaultValue: "" },
     description: { type: DataTypes.TEXT, allowNull: false, defaultValue: "" },
     inStock: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
     isNew: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     active,
+    showOnWebsite: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    showInApp: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
     position,
     seoTitle: { type: DataTypes.STRING(200), allowNull: false, defaultValue: "" },
     seoDescription: { type: DataTypes.STRING(320), allowNull: false, defaultValue: "" },
@@ -350,6 +361,125 @@ ProductSpec.init(
     updatedAt: DataTypes.DATE,
   },
   { sequelize, tableName: "product_specs" },
+);
+
+/* --------------------------------------------------------------- POS sales */
+
+export class PosDevice extends Model<InferAttributes<PosDevice>, InferCreationAttributes<PosDevice>> {
+  declare id: CreationOptional<number>;
+  declare name: string;
+  declare tokenHash: string;
+  declare active: CreationOptional<boolean>;
+  declare lastUsedAt: Date | null;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
+}
+
+PosDevice.init(
+  {
+    id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+    name: { type: DataTypes.STRING(120), allowNull: false },
+    tokenHash: { type: DataTypes.STRING(64), allowNull: false, unique: true },
+    active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    lastUsedAt: { type: DataTypes.DATE, allowNull: true },
+    createdAt: DataTypes.DATE,
+    updatedAt: DataTypes.DATE,
+  },
+  { sequelize, tableName: "pos_devices" },
+);
+
+export class Sale extends Model<InferAttributes<Sale>, InferCreationAttributes<Sale>> {
+  declare id: CreationOptional<number>;
+  declare billId: string;
+  declare requestHash: string;
+  declare posDeviceId: ForeignKey<PosDevice["id"]>;
+  declare paymentMethod: "cash" | "qr";
+  declare total: number;
+  declare amountPaid: number;
+  declare pendingAmount: number;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
+
+  declare items?: NonAttribute<SaleItem[]>;
+}
+
+Sale.init(
+  {
+    id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+    billId: { type: DataTypes.UUID, allowNull: false, unique: true },
+    requestHash: { type: DataTypes.STRING(64), allowNull: false },
+    posDeviceId: { type: DataTypes.INTEGER, allowNull: false },
+    paymentMethod: { type: DataTypes.STRING(20), allowNull: false },
+    total: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      get() {
+        return Number(this.getDataValue("total"));
+      },
+    },
+    amountPaid: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      get() {
+        return Number(this.getDataValue("amountPaid"));
+      },
+    },
+    pendingAmount: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      get() {
+        return Number(this.getDataValue("pendingAmount"));
+      },
+    },
+    createdAt: DataTypes.DATE,
+    updatedAt: DataTypes.DATE,
+  },
+  { sequelize, tableName: "sales", indexes: [{ unique: true, fields: ["bill_id"] }] },
+);
+
+export class SaleItem extends Model<InferAttributes<SaleItem>, InferCreationAttributes<SaleItem>> {
+  declare id: CreationOptional<number>;
+  declare saleId: ForeignKey<Sale["id"]>;
+  declare productId: ForeignKey<Product["id"]> | null;
+  declare productSlug: string | null;
+  declare name: string;
+  declare quantity: number;
+  declare unitPrice: number;
+  declare lineTotal: number;
+  declare stockAfter: number | null;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
+
+  declare product?: NonAttribute<Product | null>;
+}
+
+SaleItem.init(
+  {
+    id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+    saleId: { type: DataTypes.INTEGER, allowNull: false },
+    productId: { type: DataTypes.INTEGER, allowNull: true },
+    productSlug: { type: DataTypes.STRING(160), allowNull: true },
+    name: { type: DataTypes.STRING(200), allowNull: false },
+    quantity: { type: DataTypes.INTEGER, allowNull: false, validate: { min: 1 } },
+    unitPrice: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      get() {
+        return Number(this.getDataValue("unitPrice"));
+      },
+    },
+    lineTotal: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      get() {
+        return Number(this.getDataValue("lineTotal"));
+      },
+    },
+    stockAfter: { type: DataTypes.INTEGER, allowNull: true },
+    createdAt: DataTypes.DATE,
+    updatedAt: DataTypes.DATE,
+  },
+  { sequelize, tableName: "sale_items", indexes: [{ fields: ["sale_id"] }] },
 );
 
 /* ------------------------------------------------------------------- faqs */
@@ -435,5 +565,12 @@ Product.hasMany(ProductImage, { as: "images", foreignKey: "productId", ...cascad
 ProductImage.belongsTo(Media, { as: "media", foreignKey: "mediaId", ...restrict });
 Media.hasMany(ProductImage, { as: "productImages", foreignKey: "mediaId", ...restrict });
 Product.hasMany(ProductSpec, { as: "specs", foreignKey: "productId", ...cascade });
+
+PosDevice.hasMany(Sale, { as: "sales", foreignKey: "posDeviceId", ...restrict });
+Sale.belongsTo(PosDevice, { as: "device", foreignKey: "posDeviceId", ...restrict });
+Sale.hasMany(SaleItem, { as: "items", foreignKey: "saleId", ...cascade });
+SaleItem.belongsTo(Sale, { as: "sale", foreignKey: "saleId", ...cascade });
+Product.hasMany(SaleItem, { as: "saleItems", foreignKey: "productId", ...setNull });
+SaleItem.belongsTo(Product, { as: "product", foreignKey: "productId", ...setNull });
 
 export { sequelize };

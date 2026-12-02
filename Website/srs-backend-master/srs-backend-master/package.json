@@ -9,6 +9,7 @@
     "build": "tsc -p .",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "typecheck": "tsc -p . --noEmit",
+    "test": "node --import tsx --test test/product-validation.test.ts",
     "migrate": "tsx --env-file=.env src/db/migrate.ts up",
     "migrate:down": "tsx --env-file=.env src/db/migrate.ts down",
     "seed": "tsx --env-file=.env src/seed/seed.ts",

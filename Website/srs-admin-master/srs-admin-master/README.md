@@ -20,7 +20,7 @@ npm run build                # static files in dist/ (host on any static server 
 | Questions | Site questions (Q&A page) and which appear on the home page |
 | Media library | Upload, search, alt text, title, caption, **focal point** (controls cropping on the website), replace file, see where an image is used |
 | Settings | Site & contact details, social links, shipping countries, header/menu links, search suggestions, footer columns, product-page copy |
-| Users | Administrators and editors (admin only) |
+| Users | Administrators and editors; issue and revoke Flutter POS device tokens (admin only) |
 
 Rich text fields accept: blank line = paragraph, `- ` = bullet, `**bold**`, `[link](/path)`.
 Drag handles also work with the keyboard: focus the handle, press Space, use the arrow keys, press Space.

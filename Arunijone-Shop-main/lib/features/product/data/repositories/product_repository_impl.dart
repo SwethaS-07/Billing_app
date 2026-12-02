@@ -28,12 +28,12 @@ class ProductRepositoryImpl implements ProductRepository {
         debugPrint(syncWarning);
       }
       final remoteProducts = await remoteDataSource.getProducts();
-      if (remoteProducts.isNotEmpty) {
-        await _replaceBackendProducts(remoteProducts);
-      } else if (_cachedProducts().isNotEmpty) {
+      await _replaceBackendProducts(remoteProducts);
+      if (remoteProducts.isEmpty &&
+          _cachedProducts().any((product) => !product.isBackendManaged)) {
         syncWarning = _appendWarning(
           syncWarning,
-          'The backend returned no products; cached products were retained.',
+          'The backend returned no app-visible products; local products were retained.',
         );
       }
       return Right(
@@ -80,15 +80,19 @@ class ProductRepositoryImpl implements ProductRepository {
         return Left(CacheFailure('Product not found'));
       }
       final box = HiveDatabase.productBox;
+      final visibleProducts = box.values.where(
+        (candidate) =>
+            !candidate.isBackendManaged || candidate.isVisible != false,
+      );
       ProductModel? product;
-      for (final candidate in box.values) {
+      for (final candidate in visibleProducts) {
         if (candidate.barcode?.trim().toLowerCase() == normalizedValue) {
           product = candidate;
           break;
         }
       }
       if (product == null) {
-        for (final candidate in box.values) {
+        for (final candidate in visibleProducts) {
           if (candidate.sku?.trim().toLowerCase() == normalizedValue) {
             product = candidate;
             break;
@@ -166,7 +170,10 @@ class ProductRepositoryImpl implements ProductRepository {
 
   Future<void> _replaceBackendProducts(List<ProductModel> products) async {
     final box = HiveDatabase.productBox;
-    final productsById = {for (final product in products) product.id: product};
+    final productsById = {
+      for (final product in products)
+        if (product.isVisible != false) product.id: product,
+    };
     await box.putAll(productsById);
 
     final staleIds = box.values
@@ -181,6 +188,9 @@ class ProductRepositoryImpl implements ProductRepository {
 
   List<Product> _cachedProducts() {
     return HiveDatabase.productBox.values
+        .where(
+          (product) => !product.isBackendManaged || product.isVisible != false,
+        )
         .map((product) => product.toEntity())
         .toList(growable: false);
   }

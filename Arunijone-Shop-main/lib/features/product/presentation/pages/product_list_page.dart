@@ -346,6 +346,30 @@ class _ProductListPageState extends State<ProductListPage> {
                                           color: Colors.grey[600],
                                         ),
                                       ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'Stock: ${product.stock}',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey[600],
+                                        ),
+                                      ),
+                                      Text(
+                                        product.stock == 0
+                                            ? 'Out of stock'
+                                            : product.stock <= 5
+                                            ? 'Low stock'
+                                            : 'In stock',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: product.stock == 0
+                                              ? Colors.red
+                                              : product.stock <= 5
+                                              ? Colors.orange.shade800
+                                              : Colors.green.shade700,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),

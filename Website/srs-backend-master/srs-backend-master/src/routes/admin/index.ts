@@ -9,6 +9,7 @@ import { categoriesRouter } from "./categories.js";
 import { faqsRouter, settingsRouter } from "./content.js";
 import { mediaRouter } from "./media.js";
 import { productsRouter } from "./products.js";
+import { posDevicesRouter } from "./pos-devices.js";
 import { usersRouter } from "./users.js";
 
 export const adminRouter = Router();
@@ -25,8 +26,8 @@ adminRouter.get(
       Category.count(),
       Subcategory.count(),
       Product.count(),
-      Product.count({ where: { active: true } }),
-      Product.count({ where: { active: true, inStock: false } }),
+      Product.count({ where: { showOnWebsite: true } }),
+      Product.count({ where: { showOnWebsite: true, stock: 0 } }),
       Brand.count(),
       Media.count(),
       Faq.count({ where: { scope: "site" } }),
@@ -47,6 +48,7 @@ adminRouter.use("/media", mediaRouter);
 adminRouter.use("/categories", categoriesRouter);
 adminRouter.use("/brands", brandsRouter);
 adminRouter.use("/products", productsRouter);
+adminRouter.use("/pos-devices", requireRole("admin"), posDevicesRouter);
 adminRouter.use("/faqs", faqsRouter);
 adminRouter.use("/settings", settingsRouter);
 adminRouter.use("/users", requireRole("admin"), usersRouter);

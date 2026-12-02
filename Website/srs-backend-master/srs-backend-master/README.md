@@ -26,6 +26,11 @@ faqs        scope: site | category | product, ordered
 settings    key → JSON (site, navigation, footer, productPage)
 media       URL + size + alt + title + focal point (object storage holds the file)
 users       admin | editor
+pos_devices ─┬─< sales ─< sale_items >─ products (transactional POS billing and stock deduction)
+products.stock                 nonnegative available quantity
+products.show_on_website       website visibility
+products.show_in_app           Flutter billing visibility
+products.sku                   optional, unique when present
 ```
 
 Every visible list has an explicit `position` set by drag-and-drop in the admin.
@@ -34,13 +39,19 @@ keeps its products (unassigned); an image in use cannot be deleted (replace the 
 
 ## API
 
-Public (website): `GET /api/v1/public/{site,collections,products,faqs}` — only active content, in admin order.
+Public: `GET /api/v1/public/{site,collections,products,app-products,faqs}` — product feeds are independently filtered by website and Flutter visibility, in admin order.
 
 Admin (Bearer token): `/api/v1/admin/…`
 `auth/login`, `auth/me`, `auth/change-password`, `dashboard`, `revalidate`,
 `media` (upload multipart `files`, `PATCH` details/focal point, `POST :id/replace`, `DELETE`),
 `categories` (`PUT reorder`), `brands`, `products` (`PUT reorder`, `PATCH bulk`, `POST :id/duplicate`),
-`faqs`, `settings/:key`, `users` (admin only).
+`faqs`, `settings/:key`, `users` (admin only), `pos-devices` (admin only: issue, list and revoke device tokens).
+
+POS devices authenticate with their issued bearer token. `POST /api/v1/pos/sales`
+accepts a UUID bill ID and item quantities, verifies available stock, and saves
+the bill/items while decrementing stock in one PostgreSQL transaction. Repeating
+the same bill ID and payload is idempotent; reusing it with different details is
+rejected.
 
 ## Media storage
 

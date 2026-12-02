@@ -8,6 +8,8 @@ import 'package:billing_app/features/product/domain/usecases/product_usecases.da
 import 'package:billing_app/features/billing/domain/usecases/customer_usecases.dart';
 import 'package:billing_app/features/billing/domain/entities/customer.dart';
 import 'package:billing_app/features/billing/domain/entities/sale_transaction.dart';
+import 'package:billing_app/features/billing/domain/entities/pos_sale.dart';
+import 'package:billing_app/features/billing/domain/repositories/pos_sale_repository.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/utils/printer_helper.dart';
@@ -23,12 +25,15 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
   final GetCustomerByPhoneUseCase getCustomerByPhoneUseCase;
   final AddCustomerUseCase addCustomerUseCase;
   final UpdateCustomerUseCase updateCustomerUseCase;
+  final PosSaleRepository posSaleRepository;
+  String? _pendingBillId;
 
   BillingBloc({
     required this.getProductByBarcodeOrSkuUseCase,
     required this.getCustomerByPhoneUseCase,
     required this.addCustomerUseCase,
     required this.updateCustomerUseCase,
+    required this.posSaleRepository,
   }) : super(const BillingState()) {
     on<ScanBarcodeEvent>(_onScanBarcode);
     on<AddProductToCartEvent>(_onAddProductToCart);
@@ -54,7 +59,10 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     on<SetCartItemPriceEvent>(_onSetCartItemPrice);
     on<SetPaymentMethodEvent>(_onSetPaymentMethod);
     on<SetCashGivenEvent>(_onSetCashGiven);
-    on<SendInvoiceEvent>(_onSendInvoice);
+    on<SendInvoiceEvent>(
+      _onSendInvoice,
+      transformer: (events, mapper) => events.asyncExpand(mapper),
+    );
     on<PrintReceiptEvent>(_onPrintReceipt);
     on<RecordSaleEvent>(_onRecordSale);
     on<SetCustomerAbsoluteDueEvent>(_onSetCustomerAbsoluteDue);
@@ -78,6 +86,8 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     AddProductToCartEvent event,
     Emitter<BillingState> emit,
   ) {
+    if (state.isSavingBill) return;
+    _pendingBillId = null;
     // Clear error when adding
     final cleanState = state.copyWith(error: null);
 
@@ -106,6 +116,8 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     RemoveProductFromCartEvent event,
     Emitter<BillingState> emit,
   ) {
+    if (state.isSavingBill) return;
+    _pendingBillId = null;
     final updatedList = state.cartItems
         .where((item) => item.product.id != event.productId)
         .toList();
@@ -116,6 +128,8 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     UpdateQuantityEvent event,
     Emitter<BillingState> emit,
   ) {
+    if (state.isSavingBill) return;
+    _pendingBillId = null;
     if (event.quantity <= 0) {
       add(RemoveProductFromCartEvent(event.productId));
       return;
@@ -132,6 +146,8 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
   }
 
   void _onClearCart(ClearCartEvent event, Emitter<BillingState> emit) {
+    if (state.isSavingBill) return;
+    _pendingBillId = null;
     // Keep customer info but reset the cart and payment fields for a new sale.
     emit(
       state.copyWith(
@@ -179,10 +195,14 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     SetPaymentMethodEvent event,
     Emitter<BillingState> emit,
   ) {
+    if (state.isSavingBill) return;
+    _pendingBillId = null;
     emit(state.copyWith(paymentMethod: event.method));
   }
 
   void _onSetCashGiven(SetCashGivenEvent event, Emitter<BillingState> emit) {
+    if (state.isSavingBill) return;
+    _pendingBillId = null;
     emit(state.copyWith(cashGiven: event.amount));
   }
 
@@ -529,6 +549,8 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     SetCartItemPriceEvent event,
     Emitter<BillingState> emit,
   ) {
+    if (state.isSavingBill) return;
+    _pendingBillId = null;
     final index = state.cartItems.indexWhere(
       (item) => item.product.id == event.productId,
     );
@@ -539,10 +561,99 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     }
   }
 
-  void _onSendInvoice(SendInvoiceEvent event, Emitter<BillingState> emit) {
-    emit(state.copyWith(invoiceSuccess: false));
-    // Invoice wiring to be implemented later; mark success for now.
-    emit(state.copyWith(invoiceSuccess: true));
+  Future<void> _onSendInvoice(
+    SendInvoiceEvent event,
+    Emitter<BillingState> emit,
+  ) async {
+    if (state.isSavingBill) return;
+    if (state.cartItems.isEmpty) {
+      emit(state.copyWith(error: 'Add at least one product before saving.'));
+      return;
+    }
+
+    final items = state.cartItems;
+    if (!state.totalAmount.isFinite ||
+        state.totalAmount < 0 ||
+        items.any(
+          (item) =>
+              item.quantity <= 0 ||
+              !(item.overridePrice ?? item.product.price).isFinite ||
+              (item.overridePrice ?? item.product.price) < 0,
+        ) ||
+        (state.paymentMethod == PaymentMethod.cash &&
+            (!state.cashGiven.isFinite || state.cashGiven < 0))) {
+      emit(
+        state.copyWith(
+          error: 'The bill contains an invalid quantity or amount.',
+        ),
+      );
+      return;
+    }
+    if (items.any(
+      (item) =>
+          item.product.isBackendManaged &&
+          (item.product.slug == null || item.product.slug!.isEmpty),
+    )) {
+      emit(
+        state.copyWith(error: 'A backend product is missing its product ID.'),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        isSavingBill: true,
+        invoiceSuccess: false,
+        clearError: true,
+      ),
+    );
+
+    try {
+      if (items.any((item) => item.product.isBackendManaged)) {
+        _pendingBillId ??= const Uuid().v4();
+        final amountPaid = state.paymentMethod == PaymentMethod.qr
+            ? state.totalAmount
+            : (state.cashGiven < state.totalAmount
+                  ? state.cashGiven
+                  : state.totalAmount);
+        await posSaleRepository.saveSale(
+          PosSaleSubmission(
+            billId: _pendingBillId!,
+            paymentMethod: state.paymentMethod == PaymentMethod.qr
+                ? 'qr'
+                : 'cash',
+            amountPaid: amountPaid,
+            items: items
+                .map(
+                  (item) => PosSaleLine(
+                    productSlug: item.product.isBackendManaged
+                        ? item.product.slug
+                        : null,
+                    name: item.product.name,
+                    quantity: item.quantity,
+                    unitPrice: item.overridePrice ?? item.product.price,
+                  ),
+                )
+                .toList(growable: false),
+          ),
+        );
+      }
+      emit(
+        state.copyWith(
+          isSavingBill: false,
+          invoiceSuccess: true,
+          clearError: true,
+        ),
+      );
+    } catch (error) {
+      emit(
+        state.copyWith(
+          isSavingBill: false,
+          invoiceSuccess: false,
+          error: 'Could not save bill: $error',
+        ),
+      );
+    }
   }
 
   Future<void> _onPrintReceipt(

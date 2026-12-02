@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:app_settings/app_settings.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/network/pos_device_token_store.dart';
+import '../../../../core/service_locator.dart' as di;
 import '../../../shop/presentation/bloc/shop_bloc.dart';
 import '../bloc/printer_bloc.dart';
 import '../bloc/printer_event.dart';
@@ -106,6 +108,13 @@ class _SettingsPageState extends State<SettingsPage> {
                   title: 'Products',
                   subtitle: 'Manage stock and barcodes',
                   onTap: () => context.push('/products'),
+                ),
+                _buildDivider(),
+                _buildListItem(
+                  icon: Icons.sync_alt,
+                  title: 'POS device token',
+                  subtitle: 'Connect this device to backend stock updates',
+                  onTap: () => _configurePosDeviceToken(context),
                 ),
                 _buildDivider(),
                 _buildListItem(
@@ -220,6 +229,93 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  Future<void> _configurePosDeviceToken(BuildContext context) async {
+    final tokenStore = di.sl<PosDeviceTokenStore>();
+    final controller = TextEditingController();
+    try {
+      final hasToken = (await tokenStore.read())?.isNotEmpty ?? false;
+      if (!context.mounted) return;
+
+      final action = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('POS device token'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                hasToken
+                    ? 'A device token is saved securely. Enter a replacement or remove the current token.'
+                    : 'Enter the one-time token issued for this device in the Admin Panel.',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Device token',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            if (hasToken)
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, 'remove'),
+                child: const Text('Remove token'),
+              ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, 'save'),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      );
+      if (action == 'remove') {
+        await tokenStore.clear();
+      } else if (action == 'save') {
+        final token = controller.text.trim();
+        if (token.isEmpty) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Enter a device token.')),
+            );
+          }
+          return;
+        }
+        await tokenStore.save(token);
+      } else {
+        return;
+      }
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              action == 'save'
+                  ? 'Device token saved.'
+                  : 'Device token removed.',
+            ),
+          ),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not update device token: $error')),
+        );
+      }
+    } finally {
+      controller.dispose();
+    }
+  }
+
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
@@ -284,7 +380,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: const TextStyle(
+                    style: const TextStyle(
                           fontWeight: FontWeight.w600, fontSize: 14)),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),

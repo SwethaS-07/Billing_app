@@ -6,7 +6,7 @@ import { collections as sampleCollections, products as sampleProducts } from "@/
 
 /**
  * Catalog data access. With API_URL set, everything comes from the admin-managed backend
- * (already filtered to active items and ordered as arranged in the admin); otherwise the bundled
+ * (already filtered for website visibility and ordered as arranged in the admin); otherwise the bundled
  * sample catalog is used so the storefront runs standalone.
  */
 export const getCollections = cache(async (): Promise<Collection[]> => (API_URL ? apiGet<Collection[]>("/collections") : sampleCollections));

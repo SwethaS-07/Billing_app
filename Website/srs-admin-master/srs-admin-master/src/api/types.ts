@@ -1,6 +1,7 @@
 export type Role = "admin" | "editor";
 
 export type User = { id: number; name: string; email: string; role: Role; active: boolean; lastLoginAt: string | null };
+export type PosDevice = { id: number; name: string; active: boolean; lastUsedAt: string | null; createdAt: string };
 
 export type Media = {
   id: number;
@@ -50,16 +51,19 @@ export type Product = {
   id: number;
   name: string;
   slug: string;
-  sku: string;
+  sku: string | null;
   categoryId: number;
   subcategoryId: number | null;
   brandId: number | null;
   price: number;
+  stock: number;
   shortDescription: string;
   description: string;
   inStock: boolean;
   isNew: boolean;
   active: boolean;
+  showOnWebsite: boolean;
+  showInApp: boolean;
   position: number;
   seoTitle: string;
   seoDescription: string;

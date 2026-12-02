@@ -71,7 +71,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
                 { name: product.name, path: `/products/${product.slug}` },
               ]}
             />
-            <p className={styles.sku}>{product.sku}</p>
+            {product.sku && <p className={styles.sku}>{product.sku}</p>}
             <h1 className={styles.name}>{product.name}</h1>
             <Price inr={product.price} className={styles.price} />
             <p className={styles.short}>{product.shortDescription}</p>

@@ -105,22 +105,34 @@ flutter run --dart-define=API_BASE_URL=http://192.168.1.10:4000
 ```
 
 Replace the example address with the computer's reachable LAN IP. The app fetches
-products and collections from `/api/v1/public` on startup and when you tap the
-product-list refresh button, then caches them in Hive. The public catalog contains
-active products only. Local products remain local-only, and cached products remain
-available when the API cannot be reached; the product list displays a sync warning
-when it falls back to cached data or retains cached data after an empty response.
+app-visible products from `/api/v1/public/app-products` and collections from
+`/api/v1/public/collections` on startup and when you tap the product-list refresh
+button, then caches them in Hive. A successful refresh removes backend products
+that are no longer enabled for the app, while local products remain local-only.
+Cached visible products remain available when the API cannot be reached; the product
+list displays a sync warning when it falls back to cached data.
 
 The backend does not provide a barcode field, so billing scans search the local
 barcode first and then the synchronized SKU. A product scan never creates a
-product; repeated scans increase that product's cart quantity. The API exposes
-`inStock` as a boolean, not an inventory count, and this integration does not
-synchronize sales or deduct stock.
+product; repeated scans increase that product's cart quantity. Backend-managed
+products include a stock quantity that is refreshed from the API and cached in
+Hive.
+
+Bills containing backend-managed products require a network connection and a
+dedicated POS device token. An administrator issues the token from Admin >
+Users > Issue POS device; enter it in the app under Settings > POS device token.
+The token is stored using platform secure storage and can be revoked by an
+administrator. The app submits a stable bill ID and waits for backend
+confirmation before saving the local bill or refreshing inventory. The backend
+saves the bill and its items and deducts stock in one database transaction.
+Failed or offline submissions leave the cart available for retry and do not
+deduct stock locally. Bills containing only local products remain available
+offline and are stored locally.
 
 Run the focused synchronization and scan tests with:
 
 ```bash
-flutter test test/product_sync_test.dart test/billing_product_scan_test.dart
+flutter test test/product_sync_test.dart test/billing_product_scan_test.dart test/pos_sale_repository_test.dart
 ```
 
 Local HTTP cleartext access is enabled only for Android debug builds.

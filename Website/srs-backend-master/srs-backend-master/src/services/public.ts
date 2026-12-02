@@ -99,9 +99,9 @@ export async function publicCollections() {
 
 /* --------------------------------------------------------------- products */
 
-export async function publicProducts() {
+async function productsForPlatform(platform: "showOnWebsite" | "showInApp") {
   const rows = await Product.findAll({
-    where: { active: true },
+    where: { [platform]: true },
     include: [
       { model: Category, as: "category", where: { active: true }, attributes: ["id", "slug", "position"] },
       { model: Subcategory, as: "subcategory", attributes: ["slug", "active"] },
@@ -130,15 +130,18 @@ export async function publicProducts() {
         slug: p.slug,
         sku: p.sku,
         name: p.name,
+        showOnWebsite: p.showOnWebsite,
+        showInApp: p.showInApp,
         collection: p.category!.slug,
         ...(p.subcategory?.active ? { subcategory: p.subcategory.slug } : {}),
         ...(p.brand?.active ? { brand: p.brand.slug } : {}),
         price: p.price,
         shortDescription: p.shortDescription,
         description: p.description,
+        stock: p.stock,
         images,
         specs: specs.map((s) => ({ label: s.label, value: s.value })),
-        inStock: p.inStock,
+        inStock: p.stock > 0,
         isNew: p.isNew,
         seoTitle: p.seoTitle,
         seoDescription: p.seoDescription,
@@ -147,6 +150,14 @@ export async function publicProducts() {
     })
     // A product without an image cannot be shown on the storefront
     .filter((p) => p.images.length > 0);
+}
+
+export async function publicProducts() {
+  return productsForPlatform("showOnWebsite");
+}
+
+export async function publicAppProducts() {
+  return productsForPlatform("showInApp");
 }
 
 /* --------------------------------------------------------------- settings */

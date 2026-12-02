@@ -1,5 +1,7 @@
 import 'package:billing_app/core/error/failure.dart';
 import 'package:billing_app/features/billing/domain/usecases/customer_usecases.dart';
+import 'package:billing_app/features/billing/domain/entities/pos_sale.dart';
+import 'package:billing_app/features/billing/domain/repositories/pos_sale_repository.dart';
 import 'package:billing_app/features/billing/presentation/bloc/billing_bloc.dart';
 import 'package:billing_app/features/product/domain/entities/product.dart';
 import 'package:billing_app/features/product/domain/usecases/product_usecases.dart';
@@ -7,6 +9,76 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 
 void main() {
+  test(
+    'failed backend save keeps cart and retries with the same bill ID',
+    () async {
+      final sales = _FakePosSaleRepository(failuresRemaining: 1);
+      final bloc = _createBillingBloc(
+        (_) async => Left(ApiFailure('unused')),
+        sales,
+      );
+      const product = Product(
+        id: 'backend:cake',
+        slug: 'cake',
+        name: 'Cake',
+        price: 12.5,
+        isBackendManaged: true,
+      );
+
+      final cartLoaded = bloc.stream.firstWhere(
+        (state) => state.cartItems.isNotEmpty,
+      );
+      bloc.add(const AddProductToCartEvent(product));
+      await cartLoaded;
+
+      final failedSave = bloc.stream.firstWhere(
+        (state) => state.error != null && !state.isSavingBill,
+      );
+      bloc.add(SendInvoiceEvent());
+      final failedState = await failedSave;
+      expect(failedState.invoiceSuccess, isFalse);
+      expect(failedState.cartItems, hasLength(1));
+
+      final successfulSave = bloc.stream.firstWhere(
+        (state) => state.invoiceSuccess,
+      );
+      bloc.add(SendInvoiceEvent());
+      await successfulSave;
+
+      expect(sales.submissions, hasLength(2));
+      expect(sales.submissions[0].billId, sales.submissions[1].billId);
+      expect(sales.submissions[1].items.single.productSlug, 'cake');
+      await bloc.close();
+    },
+  );
+
+  test(
+    'local-only bills remain available without a backend submission',
+    () async {
+      final sales = _FakePosSaleRepository();
+      final bloc = _createBillingBloc(
+        (_) async => Left(ApiFailure('unused')),
+        sales,
+      );
+      const product = Product(id: 'local:1', name: 'Local product', price: 3);
+
+      final cartLoaded = bloc.stream.firstWhere(
+        (state) => state.cartItems.isNotEmpty,
+      );
+      bloc.add(const AddProductToCartEvent(product));
+      await cartLoaded;
+
+      final successfulSave = bloc.stream.firstWhere(
+        (state) => state.invoiceSuccess,
+      );
+      bloc.add(SendInvoiceEvent());
+      await successfulSave;
+
+      expect(sales.submissions, isEmpty);
+      await bloc.close();
+    },
+  );
+
   test(
     'scanning a SKU adds product and repeated scans increase quantity',
     () async {
@@ -57,14 +129,32 @@ void main() {
 }
 
 BillingBloc _createBillingBloc(
-  Future<Either<Failure, Product>> Function(String) lookup,
-) {
+  Future<Either<Failure, Product>> Function(String) lookup, [
+  PosSaleRepository? sales,
+]) {
   return BillingBloc(
     getProductByBarcodeOrSkuUseCase: _ProductLookup(lookup),
     getCustomerByPhoneUseCase: _UnusedGetCustomerByPhone(),
     addCustomerUseCase: _UnusedAddCustomer(),
     updateCustomerUseCase: _UnusedUpdateCustomer(),
+    posSaleRepository: sales ?? _FakePosSaleRepository(),
   );
+}
+
+class _FakePosSaleRepository implements PosSaleRepository {
+  final List<PosSaleSubmission> submissions = [];
+  int failuresRemaining;
+
+  _FakePosSaleRepository({this.failuresRemaining = 0});
+
+  @override
+  Future<void> saveSale(PosSaleSubmission sale) async {
+    submissions.add(sale);
+    if (failuresRemaining > 0) {
+      failuresRemaining--;
+      throw StateError('connection unavailable');
+    }
+  }
 }
 
 class _ProductLookup implements GetProductByBarcodeOrSkuUseCase {
