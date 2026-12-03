@@ -1,6 +1,7 @@
 import 'package:billing_app/core/error/failure.dart';
 import 'package:billing_app/features/product/domain/entities/product.dart';
 import 'package:billing_app/features/product/domain/entities/product_collection.dart';
+import 'package:billing_app/features/product/domain/entities/product_image_upload.dart';
 import 'package:billing_app/features/product/domain/entities/product_sync_result.dart';
 import 'package:billing_app/features/product/domain/repositories/product_repository.dart';
 import 'package:billing_app/features/product/domain/usecases/product_usecases.dart';
@@ -86,8 +87,15 @@ void main() {
     expect(find.text('Stock: 5'), findsOneWidget);
     expect(find.text('Low stock'), findsOneWidget);
     expect(find.text('Cakes'), findsOneWidget);
-    expect(find.text('Image-less Product'), findsNothing);
     expect(find.byType(Image), findsNWidgets(3));
+
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'Image-less Product',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Image-less Product'), findsNWidgets(2));
+    expect(find.byIcon(Icons.image_outlined), findsOneWidget);
   });
 }
 
@@ -106,8 +114,10 @@ class _CatalogRepository implements ProductRepository {
       Right(collections);
 
   @override
-  Future<Either<Failure, void>> addProduct(Product product) async =>
-      const Left(ApiFailure('Not used in this test.'));
+  Future<Either<Failure, void>> addProduct(
+    Product product, {
+    ProductImageUpload? image,
+  }) async => const Left(ApiFailure('Not used in this test.'));
 
   @override
   Future<Either<Failure, void>> updateProduct(Product product) async =>

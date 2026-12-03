@@ -1,19 +1,41 @@
 import { createHash } from "node:crypto";
 import { Router } from "express";
+import multer from "multer";
 import { Op, type WhereOptions } from "sequelize";
 import { z } from "zod";
 import { asyncHandler, HttpError, parse } from "../lib/http.js";
+import { logger } from "../lib/logger.js";
+import { slugify } from "../lib/slug.js";
 import { requirePosDevice } from "../middleware/pos-auth.js";
 import {
+  Category,
+  Media,
   PosCustomer,
   Product,
+  ProductImage,
   Sale,
   SaleItem,
   SalePayment,
   sequelize,
 } from "../models/index.js";
+import { ingestImage, MAX_UPLOAD_BYTES } from "../services/media.js";
+import { storage } from "../services/storage/index.js";
 
 export const posRouter = Router();
+
+const productImageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
+});
+export const posProductBody = z.object({
+  name: z.string().trim().min(1).max(200),
+  barcode: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? null : value),
+    z.string().trim().max(64).nullable().default(null),
+  ),
+  price: z.coerce.number().finite().min(0).max(9_999_999_999.99),
+  collectionSlug: z.string().trim().min(1).max(160),
+});
 
 const money = z.number().finite().min(0).max(9_999_999_999.99);
 const phone = z
@@ -136,6 +158,119 @@ function saleJson(sale: Sale) {
     })),
   };
 }
+
+posRouter.post(
+  "/products",
+  requirePosDevice,
+  productImageUpload.single("image"),
+  asyncHandler(async (req, res) => {
+    const body = parse(posProductBody, req.body);
+    const category = await Category.findOne({
+      where: { slug: body.collectionSlug, active: true },
+    });
+    if (!category) throw new HttpError(422, "Choose an active product category");
+
+    const sku = body.barcode?.toUpperCase() ?? null;
+    if (
+      sku &&
+      (await Product.findOne({
+        where: sequelize.where(
+          sequelize.fn("lower", sequelize.col("sku")),
+          sku.toLowerCase(),
+        ),
+      }))
+    ) {
+      throw new HttpError(
+        409,
+        `A product with barcode/SKU "${body.barcode}" already exists`,
+      );
+    }
+
+    let media: Media | null = null;
+    if (req.file) {
+      media = await ingestImage(req.file, {
+        alt: body.name,
+        title: body.name,
+      });
+    }
+
+    try {
+      const product = await sequelize.transaction(async (transaction) => {
+        const baseSlug = slugify(body.name).slice(0, 160) || "product";
+        let slug = baseSlug;
+        let suffix = 2;
+        while (await Product.findOne({ where: { slug }, transaction })) {
+          const suffixText = `-${suffix++}`;
+          slug = `${baseSlug.slice(0, 160 - suffixText.length)}${suffixText}`;
+        }
+
+        const created = await Product.create(
+          {
+            name: body.name,
+            slug,
+            sku,
+            categoryId: category.id,
+            subcategoryId: null,
+            brandId: null,
+            price: body.price,
+            stock: 0,
+            inStock: false,
+            active: true,
+            showOnWebsite: false,
+            showInApp: true,
+          },
+          { transaction },
+        );
+        if (media) {
+          await ProductImage.create(
+            {
+              productId: created.id,
+              mediaId: media.id,
+              alt: body.name,
+              position: 0,
+            },
+            { transaction },
+          );
+        }
+        return created;
+      });
+
+      res.status(201).json({
+        slug: product.slug,
+        sku: product.sku,
+        name: product.name,
+        showInApp: product.showInApp,
+        collection: category.slug,
+        price: product.price,
+        stock: product.stock,
+        inStock: product.inStock,
+        images: media
+          ? [
+              {
+                src: media.url,
+                width: media.width,
+                height: media.height,
+                alt: media.alt,
+              },
+            ]
+          : [],
+      });
+    } catch (error) {
+      if (media) {
+        try {
+          await media.destroy();
+          await storage.remove(media.storageKey);
+        } catch (cleanupError) {
+          logger.error(
+            { err: cleanupError, mediaId: media.id },
+            "Could not clean up uploaded product image after product creation failed",
+          );
+        }
+      }
+      throw error;
+    }
+  }),
+);
 
 posRouter.get(
   "/customers",

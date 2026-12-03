@@ -4,6 +4,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/usecase/usecase.dart';
 import '../entities/product_collection.dart';
 import '../entities/product.dart';
+import '../entities/product_image_upload.dart';
 import '../entities/product_sync_result.dart';
 import '../repositories/product_repository.dart';
 
@@ -30,14 +31,14 @@ class GetCollectionsUseCase
   }
 }
 
-class AddProductUseCase implements UseCase<void, Product> {
+class AddProductUseCase implements UseCase<void, AddProductParams> {
   final ProductRepository repository;
 
   AddProductUseCase(this.repository);
 
   @override
-  Future<Either<Failure, void>> call(Product params) {
-    return repository.addProduct(params);
+  Future<Either<Failure, void>> call(AddProductParams params) {
+    return repository.addProduct(params.product, image: params.image);
   }
 }
 

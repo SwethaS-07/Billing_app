@@ -4,6 +4,9 @@ import 'package:dio/dio.dart';
 
 import '../../../../config/api_config.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/network/pos_device_token_store.dart';
+import '../../domain/entities/product.dart';
+import '../../domain/entities/product_image_upload.dart';
 import '../models/product_collection_model.dart';
 import '../models/product_model.dart';
 
@@ -29,12 +32,20 @@ String? _readServerMessage(dynamic responseData) {
 abstract class ProductRemoteDataSource {
   Future<List<ProductModel>> getProducts();
   Future<List<ProductCollectionModel>> getCollections();
+  Future<ProductModel> createProduct(
+    Product product, {
+    ProductImageUpload? image,
+  });
 }
 
 class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
   final Dio dio;
+  final PosDeviceTokenReader tokenStore;
 
-  const ProductRemoteDataSourceImpl({required this.dio});
+  const ProductRemoteDataSourceImpl({
+    required this.dio,
+    required this.tokenStore,
+  });
 
   @override
   Future<List<ProductModel>> getProducts() {
@@ -58,6 +69,74 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
       ),
       endpointName: 'collections',
     );
+  }
+
+  @override
+  Future<ProductModel> createProduct(
+    Product product, {
+    ProductImageUpload? image,
+  }) async {
+    final token = await tokenStore.read();
+    if (token == null || token.trim().isEmpty) {
+      throw const ApiException(
+        'Configure a POS device token in Settings before adding products.',
+      );
+    }
+
+    final fields = <String, dynamic>{
+      'name': product.name,
+      'barcode': product.barcode ?? '',
+      'price': product.price.toString(),
+      'collectionSlug': product.collectionSlug ?? '',
+    };
+    dynamic requestData = fields;
+    if (image != null) {
+      requestData = FormData.fromMap({
+        ...fields,
+        'image': MultipartFile.fromBytes(
+          image.bytes,
+          filename: image.fileName,
+          contentType: DioMediaType.parse(image.mimeType),
+        ),
+      });
+    }
+
+    final Response<dynamic> response;
+    try {
+      response = await dio.post<dynamic>(
+        '${ApiConfig.baseUrl}/api/v1/pos/products',
+        data: requestData,
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
+    } on DioException catch (error) {
+      final statusCode = error.response?.statusCode;
+      final serverMessage = _readServerMessage(error.response?.data);
+      throw ApiException(
+        serverMessage ??
+            (statusCode == null
+                ? 'Unable to create product: ${error.message ?? error.type.name}.'
+                : 'Unable to create product (HTTP $statusCode).'),
+        statusCode: statusCode,
+      );
+    }
+
+    if (response.data is! Map) {
+      throw const ApiException(
+        'The product creation endpoint returned an unexpected response.',
+      );
+    }
+    try {
+      return ProductModel.fromApiJson(
+        Map<String, dynamic>.from(response.data as Map),
+        resolveMediaUrl: ApiConfig.resolveMediaUrl,
+      );
+    } on FormatException catch (error) {
+      throw ApiException('Invalid created product response: ${error.message}');
+    } on TypeError {
+      throw const ApiException(
+        'Invalid created product response: object fields have unexpected types.',
+      );
+    }
   }
 
   Future<List<T>> _getList<T>(

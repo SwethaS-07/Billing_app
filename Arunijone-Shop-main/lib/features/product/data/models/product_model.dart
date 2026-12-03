@@ -144,6 +144,7 @@ class ProductModel extends Product {
     return ProductModel(
       id: 'backend:$slug',
       name: name,
+      barcode: rawSku is String ? rawSku : null,
       slug: slug,
       sku: rawSku is String ? rawSku : null,
       collectionSlug: rawCollection is String ? rawCollection : null,

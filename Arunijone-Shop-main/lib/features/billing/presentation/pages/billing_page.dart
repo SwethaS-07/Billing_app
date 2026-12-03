@@ -919,10 +919,7 @@ class _NonBarcodeProductPickerState extends State<_NonBarcodeProductPicker> {
         builder: (context, state) {
           final allProducts =
               state.products
-                  .where(
-                    (product) =>
-                        product.isVisible != false && product.hasUsableImage,
-                  )
+                  .where((product) => product.isVisible != false)
                   .toList()
                 ..sort(
                   (a, b) =>
@@ -1077,13 +1074,15 @@ class _NonBarcodeProductPickerState extends State<_NonBarcodeProductPicker> {
             ),
             const SizedBox(height: 16),
             Text(
-              hasQuery ? 'No matching products' : 'No products with images',
+              hasQuery ? 'No matching products' : 'No products available',
               textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             const SizedBox(height: 8),
             Text(
-              hasQuery ? 'Try a different product name or code.' : 'Products must have an app-visible product image to be billed here.',
+              hasQuery
+                  ? 'Try a different product name or code.'
+                  : 'Add products in Product Management to bill them here.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey[600], fontSize: 13),
             ),
@@ -1108,22 +1107,33 @@ class _NonBarcodeProductPickerState extends State<_NonBarcodeProductPicker> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: Image.network(
-                  product.imageUrl!,
-                  width: 52,
-                  height: 52,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    width: 52,
-                    height: 52,
-                    color: Colors.grey[100],
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.broken_image_outlined,
-                      color: Colors.grey[500],
-                    ),
-                  ),
-                ),
+                child: product.hasUsableImage
+                    ? Image.network(
+                        product.imageUrl!,
+                        width: 52,
+                        height: 52,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          width: 52,
+                          height: 52,
+                          color: Colors.grey[100],
+                          alignment: Alignment.center,
+                          child: Icon(
+                            Icons.broken_image_outlined,
+                            color: Colors.grey[500],
+                          ),
+                        ),
+                      )
+                    : Container(
+                        width: 52,
+                        height: 52,
+                        color: Colors.grey[100],
+                        alignment: Alignment.center,
+                        child: Icon(
+                          Icons.inventory_2_outlined,
+                          color: Colors.grey[500],
+                        ),
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(

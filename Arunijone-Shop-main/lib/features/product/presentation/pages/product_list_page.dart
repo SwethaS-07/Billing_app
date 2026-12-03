@@ -40,9 +40,8 @@ class _ProductListPageState extends State<ProductListPage> {
     if (barcode != null && barcode.isNotEmpty) {
       final normalizedCode = barcode.trim().toLowerCase();
       final matchedProduct = products.where((product) {
-        return product.hasUsableImage &&
-            (product.barcode?.trim().toLowerCase() == normalizedCode ||
-                product.sku?.trim().toLowerCase() == normalizedCode);
+        return product.barcode?.trim().toLowerCase() == normalizedCode ||
+            product.sku?.trim().toLowerCase() == normalizedCode;
       }).firstOrNull;
       if (matchedProduct != null) {
         _searchController.text = matchedProduct.name;
@@ -249,7 +248,6 @@ class _ProductListPageState extends State<ProductListPage> {
                       final filteredProducts = state.products
                           .where(
                             (product) =>
-                                product.hasUsableImage &&
                                 (_selectedCollectionSlug == null ||
                                     product.collectionSlug ==
                                         _selectedCollectionSlug) &&

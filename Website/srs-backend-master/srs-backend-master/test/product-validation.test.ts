@@ -4,9 +4,10 @@ import test from "node:test";
 process.env.DATABASE_URL ??= "postgres://test:test@localhost:5432/test";
 process.env.JWT_SECRET ??= "test-jwt-secret-that-is-never-used";
 
-const [{ Product }, { productBody }] = await Promise.all([
+const [{ Product }, { productBody }, { posProductBody }] = await Promise.all([
   import("../src/models/index.js"),
   import("../src/routes/admin/products.js"),
+  import("../src/routes/pos.js"),
 ]);
 
 const requiredProductFields = {
@@ -64,4 +65,38 @@ test("name, category, price, and stock remain required", () => {
       name: "ZodError",
     });
   }
+});
+
+test("POS product creation accepts an optional barcode and coerces multipart price", () => {
+  const parsed = posProductBody.parse({
+    name: " milk biscuit ",
+    barcode: " 8901063012981 ",
+    price: "150",
+    collectionSlug: "groceries",
+  });
+  assert.equal(parsed.name, "milk biscuit");
+  assert.equal(parsed.barcode, "8901063012981");
+  assert.equal(parsed.price, 150);
+});
+
+test("POS product creation rejects missing categories and invalid prices", () => {
+  assert.throws(
+    () =>
+      posProductBody.parse({
+        name: "milk biscuit",
+        barcode: "",
+        price: "150",
+      }),
+    { name: "ZodError" },
+  );
+  assert.throws(
+    () =>
+      posProductBody.parse({
+        name: "milk biscuit",
+        barcode: "",
+        price: "not-a-price",
+        collectionSlug: "groceries",
+      }),
+    { name: "ZodError" },
+  );
 });

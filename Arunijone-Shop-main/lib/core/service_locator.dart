@@ -36,7 +36,7 @@ Future<void> init() async {
     () => PosSaleRepositoryImpl(dio: sl(), tokenStore: sl()),
   );
   sl.registerLazySingleton<ProductRemoteDataSource>(
-    () => ProductRemoteDataSourceImpl(dio: sl()),
+    () => ProductRemoteDataSourceImpl(dio: sl(), tokenStore: sl()),
   );
 
   // Bloc

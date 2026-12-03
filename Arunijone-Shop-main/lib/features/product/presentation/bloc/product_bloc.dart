@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_collection.dart';
+import '../../domain/entities/product_image_upload.dart';
 import '../../domain/usecases/product_usecases.dart';
 import '../../../../core/usecase/usecase.dart';
 
@@ -73,7 +74,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     Emitter<ProductState> emit,
   ) async {
     emit(state.copyWith(status: ProductStatus.loading)); // Keep products
-    final result = await addProductUseCase(event.product);
+    final result = await addProductUseCase(
+      AddProductParams(product: event.product, image: event.image),
+    );
     result.fold(
       (failure) => emit(
         state.copyWith(status: ProductStatus.error, message: failure.message),

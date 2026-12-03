@@ -6,12 +6,14 @@ import 'package:billing_app/config/api_config.dart';
 import 'package:billing_app/core/data/hive_database.dart';
 import 'package:billing_app/core/error/failure.dart';
 import 'package:billing_app/core/network/api_exception.dart';
+import 'package:billing_app/core/network/pos_device_token_store.dart';
 import 'package:billing_app/features/product/data/datasources/product_remote_data_source.dart';
 import 'package:billing_app/features/product/data/models/product_collection_model.dart';
 import 'package:billing_app/features/product/data/models/product_collection_entry_model.dart';
 import 'package:billing_app/features/product/data/models/product_model.dart';
 import 'package:billing_app/features/product/data/repositories/product_repository_impl.dart';
 import 'package:billing_app/features/product/domain/entities/product.dart';
+import 'package:billing_app/features/product/domain/entities/product_image_upload.dart';
 import 'package:billing_app/features/product/domain/entities/product_sync_result.dart';
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
@@ -85,7 +87,10 @@ void main() {
     });
     final dio = Dio(BaseOptions(baseUrl: 'http://backend.test/api/v1/public/'))
       ..httpClientAdapter = adapter;
-    final source = ProductRemoteDataSourceImpl(dio: dio);
+    final source = ProductRemoteDataSourceImpl(
+      dio: dio,
+      tokenStore: const _TestTokenReader('test-token'),
+    );
 
     final products = await source.getProducts();
     final collections = await source.getCollections();
@@ -97,7 +102,7 @@ void main() {
     expect(products.single.id, 'backend:cake');
     expect(products.single.slug, 'cake');
     expect(products.single.sku, '5427689');
-    expect(products.single.barcode, isNull);
+    expect(products.single.barcode, '5427689');
     expect(products.single.collectionSlug, 'cake');
     expect(products.single.subcategorySlug, 'cupcakes');
     expect(products.single.brandSlug, 'local-brand');
@@ -132,7 +137,10 @@ void main() {
     );
     final dio = Dio(BaseOptions(baseUrl: 'http://backend.test/api/v1/public/'))
       ..httpClientAdapter = adapter;
-    final source = ProductRemoteDataSourceImpl(dio: dio);
+    final source = ProductRemoteDataSourceImpl(
+      dio: dio,
+      tokenStore: const _TestTokenReader('test-token'),
+    );
 
     await expectLater(
       source.getProducts(),
@@ -151,6 +159,102 @@ void main() {
     );
     dio.close();
   });
+
+  test(
+    'product creation sends POS authorization and maps the server record',
+    () async {
+      final adapter = _JsonResponseAdapter({
+        '/api/v1/pos/products': {
+          'slug': 'milk-biscuit',
+          'sku': '8901063012981',
+          'name': 'milk biscuit',
+          'collection': 'groceries',
+          'price': 150,
+          'stock': 0,
+          'inStock': false,
+          'showInApp': true,
+          'images': [],
+        },
+      });
+      final dio = Dio(
+        BaseOptions(baseUrl: 'http://backend.test/api/v1/public/'),
+      )..httpClientAdapter = adapter;
+      final source = ProductRemoteDataSourceImpl(
+        dio: dio,
+        tokenStore: const _TestTokenReader('test-token'),
+      );
+
+      final created = await source.createProduct(
+        const Product(
+          id: 'temporary-id',
+          name: 'milk biscuit',
+          barcode: '8901063012981',
+          collectionSlug: 'groceries',
+          price: 150,
+        ),
+      );
+
+      expect(adapter.requestPaths, ['/api/v1/pos/products']);
+      expect(
+        adapter.requestOptions.single.headers['Authorization'],
+        'Bearer test-token',
+      );
+      expect(created.id, 'backend:milk-biscuit');
+      expect(created.barcode, '8901063012981');
+      expect(created.price, 150);
+      expect(created.imageUrl, isNull);
+      dio.close();
+    },
+  );
+
+  test(
+    'product image is uploaded as a multipart file and uses the returned URL',
+    () async {
+      final adapter = _JsonResponseAdapter({
+        '/api/v1/pos/products': {
+          'slug': 'milk-biscuit',
+          'sku': '8901063012981',
+          'name': 'milk biscuit',
+          'collection': 'groceries',
+          'price': 150,
+          'stock': 0,
+          'inStock': false,
+          'showInApp': true,
+          'images': [
+            {'src': 'https://images.example.test/milk-biscuit.webp'},
+          ],
+        },
+      });
+      final dio = Dio(
+        BaseOptions(baseUrl: 'http://backend.test/api/v1/public/'),
+      )..httpClientAdapter = adapter;
+      final source = ProductRemoteDataSourceImpl(
+        dio: dio,
+        tokenStore: const _TestTokenReader('test-token'),
+      );
+
+      final created = await source.createProduct(
+        const Product(
+          id: 'temporary-id',
+          name: 'milk biscuit',
+          barcode: '8901063012981',
+          collectionSlug: 'groceries',
+          price: 150,
+        ),
+        image: ProductImageUpload(
+          bytes: Uint8List.fromList([1, 2, 3]),
+          fileName: 'milk-biscuit.png',
+          mimeType: 'image/png',
+        ),
+      );
+      final formData = adapter.requestOptions.single.data as FormData;
+
+      expect(formData.files.single.key, 'image');
+      expect(formData.files.single.value.filename, 'milk-biscuit.png');
+      expect(created.imageUrl, 'https://images.example.test/milk-biscuit.webp');
+      dio.close();
+    },
+  );
 
   test(
     'legacy local products keep defaults for synchronization metadata',
@@ -226,6 +330,30 @@ void main() {
     expect(syncedCollections.single.subcategories.single.slug, 'cupcakes');
     expect(syncedCollections.single.brands.single.name, 'Local Brand');
   });
+
+  test(
+    'product creation failure does not report or cache a local-only product',
+    () async {
+      final repository = ProductRepositoryImpl(
+        remoteDataSource: _FakeProductRemoteDataSource(
+          createError: const ApiException('POS device token required'),
+        ),
+      );
+
+      final result = await repository.addProduct(
+        const Product(
+          id: 'temporary-id',
+          name: 'milk biscuit',
+          barcode: '8901063012981',
+          price: 150,
+        ),
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(productBox.get('temporary-id'), isNull);
+      expect(productBox, isEmpty);
+    },
+  );
 
   test('a server refresh replaces a stale cached stock quantity', () async {
     await productBox.put('backend:cake', _backendProduct('cake', stock: 50));
@@ -377,7 +505,7 @@ void main() {
   );
 
   test(
-    'products without usable images are excluded from app cache and lookup',
+    'products without images remain visible in app cache and lookup',
     () async {
       final noImage = ProductModel(
         id: 'backend:egg',
@@ -397,11 +525,14 @@ void main() {
       final products = await _productsFrom(repository.getProducts());
       final lookup = await repository.getProductByBarcodeOrSku('sku-egg');
 
-      expect(products.map((product) => product.id), ['backend:cake']);
-      expect(productBox.containsKey('backend:egg'), isFalse);
+      expect(products.map((product) => product.id), [
+        'backend:cake',
+        'backend:egg',
+      ]);
+      expect(productBox.containsKey('backend:egg'), isTrue);
       expect(
-        lookup.fold((failure) => failure.message, (_) => null),
-        'Product not found',
+        lookup.fold((failure) => null, (product) => product.id),
+        'backend:egg',
       );
     },
   );
@@ -474,11 +605,13 @@ class _FakeProductRemoteDataSource implements ProductRemoteDataSource {
   final List<ProductModel> products;
   final List<ProductCollectionModel> collections;
   final ApiException? productError;
+  final ApiException? createError;
 
   _FakeProductRemoteDataSource({
     this.products = const [],
     this.collections = const [],
     this.productError,
+    this.createError,
   });
 
   @override
@@ -489,12 +622,22 @@ class _FakeProductRemoteDataSource implements ProductRemoteDataSource {
 
   @override
   Future<List<ProductCollectionModel>> getCollections() async => collections;
+
+  @override
+  Future<ProductModel> createProduct(
+    Product product, {
+    ProductImageUpload? image,
+  }) async {
+    if (createError != null) throw createError!;
+    return ProductModel.fromEntity(product);
+  }
 }
 
 class _JsonResponseAdapter implements HttpClientAdapter {
   final Map<String, Object?> responses;
   final Map<String, int> statusCodes;
   final List<String> requestPaths = [];
+  final List<RequestOptions> requestOptions = [];
 
   _JsonResponseAdapter(this.responses, {this.statusCodes = const {}});
 
@@ -506,6 +649,7 @@ class _JsonResponseAdapter implements HttpClientAdapter {
   ) async {
     final path = options.uri.path;
     requestPaths.add(path);
+    requestOptions.add(options);
     final statusCode = statusCodes[path] ?? 200;
     final payload = responses[path];
     if (payload == null && statusCode == 200) {
@@ -517,6 +661,7 @@ class _JsonResponseAdapter implements HttpClientAdapter {
         },
       );
     }
+
     return ResponseBody.fromString(
       jsonEncode(payload ?? {'error': 'Request failed'}),
       statusCode,
@@ -528,4 +673,13 @@ class _JsonResponseAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class _TestTokenReader implements PosDeviceTokenReader {
+  final String? token;
+
+  const _TestTokenReader(this.token);
+
+  @override
+  Future<String?> read() async => token;
 }

@@ -99,7 +99,10 @@ export async function publicCollections() {
 
 /* --------------------------------------------------------------- products */
 
-async function productsForPlatform(platform: "showOnWebsite" | "showInApp") {
+async function productsForPlatform(
+  platform: "showOnWebsite" | "showInApp",
+  requireImage = true,
+) {
   const rows = await Product.findAll({
     where: { [platform]: true },
     include: [
@@ -148,8 +151,7 @@ async function productsForPlatform(platform: "showOnWebsite" | "showInApp") {
         ...(productFaqs?.length ? { faqs: productFaqs } : {}),
       };
     })
-    // A product without an image cannot be shown on the storefront
-    .filter((p) => p.images.length > 0);
+    .filter((p) => !requireImage || p.images.length > 0);
 }
 
 export async function publicProducts() {
@@ -157,7 +159,7 @@ export async function publicProducts() {
 }
 
 export async function publicAppProducts() {
-  return productsForPlatform("showInApp");
+  return productsForPlatform("showInApp", false);
 }
 
 /* --------------------------------------------------------------- settings */

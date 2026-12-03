@@ -7,6 +7,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../domain/entities/product_collection.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/entities/product_image_upload.dart';
 import '../../domain/entities/product_sync_result.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../datasources/product_remote_data_source.dart';
@@ -29,9 +30,7 @@ class ProductRepositoryImpl implements ProductRepository {
       }
       final remoteProducts = await remoteDataSource.getProducts();
       await _replaceBackendProducts(remoteProducts);
-      if (!remoteProducts.any(
-            (product) => product.isVisible != false && product.hasUsableImage,
-          ) &&
+      if (!remoteProducts.any((product) => product.isVisible != false) &&
           _cachedProducts().any((product) => !product.isBackendManaged)) {
         syncWarning = _appendWarning(
           syncWarning,
@@ -84,8 +83,7 @@ class ProductRepositoryImpl implements ProductRepository {
       final box = HiveDatabase.productBox;
       final visibleProducts = box.values.where(
         (candidate) =>
-            candidate.hasUsableImage &&
-            (!candidate.isBackendManaged || candidate.isVisible != false),
+            !candidate.isBackendManaged || candidate.isVisible != false,
       );
       ProductModel? product;
       for (final candidate in visibleProducts) {
@@ -110,13 +108,16 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
-  Future<Either<Failure, void>> addProduct(Product product) async {
+  Future<Either<Failure, void>> addProduct(
+    Product product, {
+    ProductImageUpload? image,
+  }) async {
     try {
-      final box = HiveDatabase.productBox;
-      // You can use add() or put()
-      final model = ProductModel.fromEntity(product);
-      await box.put(model.id, model); // Using ID as key
+      final model = await remoteDataSource.createProduct(product, image: image);
+      await HiveDatabase.productBox.put(model.id, model);
       return const Right(null);
+    } on ApiException catch (error) {
+      return Left(ApiFailure(error.message));
     } on HiveError catch (error) {
       return Left(CacheFailure(error.toString()));
     }
@@ -175,8 +176,7 @@ class ProductRepositoryImpl implements ProductRepository {
     final box = HiveDatabase.productBox;
     final productsById = {
       for (final product in products)
-        if (product.isVisible != false && product.hasUsableImage)
-          product.id: product,
+        if (product.isVisible != false) product.id: product,
     };
     await box.putAll(productsById);
 
@@ -193,9 +193,7 @@ class ProductRepositoryImpl implements ProductRepository {
   List<Product> _cachedProducts() {
     return HiveDatabase.productBox.values
         .where(
-          (product) =>
-              product.hasUsableImage &&
-              (!product.isBackendManaged || product.isVisible != false),
+          (product) => !product.isBackendManaged || product.isVisible != false,
         )
         .map((product) => product.toEntity())
         .toList(growable: false);

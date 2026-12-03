@@ -11,9 +11,10 @@ class LoadProducts extends ProductEvent {}
 
 class AddProduct extends ProductEvent {
   final Product product;
-  const AddProduct(this.product);
+  final ProductImageUpload? image;
+  const AddProduct(this.product, {this.image});
   @override
-  List<Object> get props => [product];
+  List<Object> get props => [product, ?image];
 }
 
 class UpdateProduct extends ProductEvent {
