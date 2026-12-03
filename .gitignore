@@ -1,0 +1,45 @@
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Node
+node_modules/
+dist/
+.next/
+.next/
+*.tsbuildinfo
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+
+# Android generated files
+.gradle/
+local.properties
+android/build/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database backups
+*.dump
+*.sql
+*.backup
+
+# Uploaded runtime files
+Website/srs-backend-master/srs-backend-master/uploads/*
+!Website/srs-backend-master/srs-backend-master/uploads/.gitkeep
