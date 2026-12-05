@@ -16,13 +16,19 @@ import {
   Subcategory,
 } from "../models/index.js";
 import { SETTING_KEYS, settingSchemas, type SettingKey } from "./content-schemas.js";
+import { env } from "../config/env.js";
 
 export type ImageAsset = { src: string; width: number; height: number; alt: string; title: string; focal: string };
+
+export function normalizeMediaUrl(url: string, localPublicUrl: string): string {
+  const localUpload = url.match(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/uploads\/(.+)$/i);
+  return localUpload ? `${localPublicUrl.replace(/\/$/, "")}/${localUpload[1]}` : url;
+}
 
 export const toImage = (m: Media | null | undefined, altOverride?: string): ImageAsset | null =>
   m
     ? {
-        src: m.url,
+        src: normalizeMediaUrl(m.url, env.LOCAL_PUBLIC_URL),
         width: m.width,
         height: m.height,
         alt: altOverride || m.alt,

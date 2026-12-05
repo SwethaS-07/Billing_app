@@ -4,10 +4,11 @@ import test from "node:test";
 process.env.DATABASE_URL ??= "postgres://test:test@localhost:5432/test";
 process.env.JWT_SECRET ??= "test-jwt-secret-that-is-never-used";
 
-const [{ Product }, { productBody }, { posProductBody }] = await Promise.all([
+const [{ Product }, { productBody }, { posProductBody }, { normalizeMediaUrl }] = await Promise.all([
   import("../src/models/index.js"),
   import("../src/routes/admin/products.js"),
   import("../src/routes/pos.js"),
+  import("../src/services/public.js"),
 ]);
 
 const requiredProductFields = {
@@ -55,6 +56,26 @@ test("SKU remains unique when supplied but allows null values", () => {
   const sku = Product.getAttributes().sku;
   assert.equal(sku.allowNull, true);
   assert.equal(sku.unique, true);
+});
+
+test("public media URLs rebase localhost uploads and preserve unrelated URLs", () => {
+  const publicBase = "https://arunijone-backend.onrender.com/uploads";
+  assert.equal(
+    normalizeMediaUrl("http://localhost:4000/uploads/2026/12/product.webp", publicBase),
+    "https://arunijone-backend.onrender.com/uploads/2026/12/product.webp",
+  );
+  assert.equal(
+    normalizeMediaUrl("http://127.0.0.1/uploads/product.webp", publicBase),
+    "https://arunijone-backend.onrender.com/uploads/product.webp",
+  );
+  assert.equal(
+    normalizeMediaUrl("https://cdn.example.test/product.webp", publicBase),
+    "https://cdn.example.test/product.webp",
+  );
+  assert.equal(
+    normalizeMediaUrl("http://localhost:4000/other/product.webp", publicBase),
+    "http://localhost:4000/other/product.webp",
+  );
 });
 
 test("name, category, price, and stock remain required", () => {
