@@ -1123,6 +1123,22 @@ class _NonBarcodeProductPickerState extends State<_NonBarcodeProductPicker> {
                             color: Colors.grey[500],
                           ),
                         ),
+                        loadingBuilder: (context, child, loadingProgress) =>
+                            loadingProgress == null
+                            ? child
+                            : const SizedBox(
+                                width: 52,
+                                height: 52,
+                                child: Center(
+                                  child: SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                ),
+                              ),
                       )
                     : Container(
                         width: 52,

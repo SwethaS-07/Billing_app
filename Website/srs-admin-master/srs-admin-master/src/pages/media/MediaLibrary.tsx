@@ -30,7 +30,16 @@ export default function MediaLibrary() {
           beforeUpload={(file, files) => {
             if (files.indexOf(file) !== 0) return false;
             upload.mutate(files as File[], {
-              onSuccess: (created) => message.success(`${created.length} image(s) uploaded`),
+              onSuccess: ({ uploaded, failed }) => {
+                if (failed.length) {
+                  message.warning(
+                    `${uploaded.length} uploaded; ${failed.length} failed: ${failed.map((item) => item.fileName).join(", ")}`,
+                    8,
+                  );
+                } else {
+                  message.success(`${uploaded.length} image(s) uploaded`);
+                }
+              },
               onError: (e) => message.error(errorMessage(e)),
             });
             return false;

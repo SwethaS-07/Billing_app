@@ -3,8 +3,9 @@ import multer from "multer";
 import { Op } from "sequelize";
 import { z } from "zod";
 import { asyncHandler, HttpError, idParam, notFound, parse } from "../../lib/http.js";
+import { logger } from "../../lib/logger.js";
 import { Brand, Category, CategoryBrand, Media, ProductImage, Setting } from "../../models/index.js";
-import { ingestImage, MAX_UPLOAD_BYTES } from "../../services/media.js";
+import { ingestImage, ingestImageBatch, MAX_UPLOAD_BYTES } from "../../services/media.js";
 import { scheduleRevalidate } from "../../services/revalidate.js";
 import { storage } from "../../services/storage/index.js";
 
@@ -43,9 +44,20 @@ mediaRouter.post(
   asyncHandler(async (req, res) => {
     const files = (req.files as Express.Multer.File[] | undefined) ?? [];
     if (!files.length) throw new HttpError(400, "Choose at least one image");
-    const created = [];
-    for (const f of files) created.push(await ingestImage(f));
-    res.status(201).json(created);
+    const result = await ingestImageBatch(files, ingestImage);
+    const failed = result.failed.map(({ fileName, error }) => {
+      logger.warn({ err: error, fileName }, "Image upload failed");
+      return {
+        fileName,
+        message: error instanceof HttpError ? error.message : "Upload failed",
+      };
+    });
+
+    if (failed.length) {
+      res.status(207).json({ uploaded: result.uploaded, failed });
+      return;
+    }
+    res.status(201).json(result.uploaded);
   }),
 );
 

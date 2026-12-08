@@ -9,12 +9,15 @@ const securityHeaders = [
 ];
 
 /**
- * Hosts the admin-managed images are served from: E2E Object Storage public URL in production,
- * the API's /uploads in development. Comma-separated full URLs, e.g.
- *   MEDIA_URLS=https://objectstore.e2enetworks.net/iskcon-media,http://localhost:4000/uploads
+ * MEDIA_URLS accepts comma-separated image base URLs. SUPABASE_PUBLIC_URL should be the
+ * exact public bucket base, e.g. https://<project-ref>.supabase.co/storage/v1/object/public/product-image.
  */
-const mediaPatterns = (process.env.MEDIA_URLS || process.env.API_URL || "")
-  .split(",")
+const mediaUrls = [
+  ...(process.env.MEDIA_URLS || process.env.API_URL || "").split(","),
+  process.env.SUPABASE_PUBLIC_URL || "",
+];
+
+const mediaPatterns = mediaUrls
   .map((u) => u.trim())
   .filter(Boolean)
   .map((u) => {
@@ -23,7 +26,7 @@ const mediaPatterns = (process.env.MEDIA_URLS || process.env.API_URL || "")
       protocol: url.protocol.replace(":", "") as "http" | "https",
       hostname: url.hostname,
       port: url.port,
-      pathname: `${url.pathname.replace(/\/$/, "")}/**`,
+      pathname: `${url.pathname.replace(/\/+$/, "")}/**`,
     };
   });
 

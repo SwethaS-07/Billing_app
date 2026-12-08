@@ -24,11 +24,11 @@ const schema = z
     ADMIN_EMAIL: z.string().optional(),
     ADMIN_PASSWORD: z.string().optional(),
 
-    STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+    STORAGE_DRIVER: z.enum(["local", "s3"]),
     LOCAL_PUBLIC_URL: z.string().default("http://localhost:4000/uploads"),
     S3_ENDPOINT: z.string().optional(),
     S3_REGION: z.string().default("ap-south-1"),
-    S3_BUCKET: z.string().optional(),
+    S3_BUCKET: z.literal("product-image").default("product-image"),
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),
     S3_PUBLIC_URL: z.string().optional(),
@@ -38,6 +38,13 @@ const schema = z
     REVALIDATE_SECRET: z.string().optional(),
   })
   .superRefine((v, ctx) => {
+    if (v.NODE_ENV === "production" && v.STORAGE_DRIVER !== "s3") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["STORAGE_DRIVER"],
+        message: "Production must use Supabase Storage (STORAGE_DRIVER=s3)",
+      });
+    }
     if (v.STORAGE_DRIVER === "s3") {
       for (const k of ["S3_ENDPOINT", "S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_PUBLIC_URL"] as const) {
         if (!v[k]) ctx.addIssue({ code: "custom", path: [k], message: `${k} is required when STORAGE_DRIVER=s3` });

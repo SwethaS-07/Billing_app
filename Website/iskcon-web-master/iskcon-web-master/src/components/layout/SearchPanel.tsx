@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Drawer } from "@/components/ui/Drawer";
 import { Icon } from "@/components/ui/Icon";
 import { Price } from "@/components/product/Price";
+import { ProductImage } from "@/components/product/ProductImage";
 import { closePanel } from "@/lib/store";
 import styles from "./SearchPanel.module.css";
 
@@ -19,7 +19,7 @@ function ProductTiles({ items }: { items: Result[] }) {
         <li key={r.slug}>
           <Link href={`/products/${r.slug}`} onClick={closePanel} className={styles.item}>
             <span className={styles.thumb}>
-              <Image src={r.image} alt={r.alt} fill sizes="(min-width: 1024px) 15vw, 40vw" />
+              <ProductImage src={r.image} alt={r.alt} fill sizes="(min-width: 1024px) 15vw, 40vw" />
             </span>
             <span className={styles.name}>{r.name}</span>
             <Price inr={r.price} className={styles.price} />

@@ -496,6 +496,8 @@ class _ProductListPageState extends State<ProductListPage> {
             height: 56,
             fit: BoxFit.cover,
             errorBuilder: (context, error, stackTrace) => placeholder(),
+            loadingBuilder: (context, child, loadingProgress) =>
+                loadingProgress == null ? child : placeholder(),
           )
         : Image.asset(
             url,

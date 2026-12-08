@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Inline } from "@/components/cms/Markdown";
 import { focal } from "@/lib/image";
+import { ProductImage } from "@/components/product/ProductImage";
 import type { Collection, ImageAsset } from "@/lib/types";
 import styles from "./Sections.module.css";
 
@@ -18,7 +18,7 @@ export function CategoryGrid({ title, collections }: { title: string; collection
           <li key={c.slug}>
             <Link href={`/collections/${c.slug}`} className={styles.category}>
               <span className={styles.categoryMedia}>
-                <Image
+                <ProductImage
                   src={c.image.src}
                   alt={c.image.alt}
                   fill
@@ -53,7 +53,7 @@ export function Editorial({ id, eyebrow, title, text, cta, image, overlay = fals
   return (
     <section className={`${styles.editorial} ${overlay ? styles.editorialOverlay : ""}`} aria-labelledby={id}>
       <Link href={cta.href} className={styles.editorialMedia} tabIndex={-1} aria-hidden="true">
-        <Image src={image.src} alt={image.alt} fill sizes="100vw" quality={70} style={focal(image)} />
+        <ProductImage src={image.src} alt={image.alt} fill sizes="100vw" style={focal(image)} />
       </Link>
       <div className={styles.editorialText}>
         {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
@@ -79,7 +79,7 @@ export function Duo({ items }: { items: DuoItem[] }) {
       {items.map((it) => (
         <article key={it.href} className={styles.duoItem}>
           <Link href={it.href} className={styles.duoMedia} tabIndex={-1} aria-hidden="true">
-            <Image src={it.image.src} alt={it.image.alt} fill sizes="(min-width: 768px) 50vw, 100vw" quality={70} style={focal(it.image)} />
+            <ProductImage src={it.image.src} alt={it.image.alt} fill sizes="(min-width: 768px) 50vw, 100vw" style={focal(it.image)} />
           </Link>
           <div className={styles.duoText}>
             <h2 className={styles.duoTitle}>{it.title}</h2>
@@ -107,7 +107,7 @@ export function Services({ title, items }: { title: string; items: Service[] }) 
         {items.map((s) => (
           <li key={s.title} className={styles.service}>
             <span className={styles.serviceMedia}>
-              <Image src={s.image.src} alt={s.image.alt} fill sizes="(min-width: 768px) 33vw, 100vw" quality={60} style={focal(s.image)} />
+              <ProductImage src={s.image.src} alt={s.image.alt} fill sizes="(min-width: 768px) 33vw, 100vw" style={focal(s.image)} />
             </span>
             <h3 className={styles.serviceTitle}>{s.title}</h3>
             <p className={styles.serviceText}>{s.text}</p>

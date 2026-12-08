@@ -33,7 +33,7 @@ export function createApp() {
 
   app.get("/health", (_req, res) => res.json({ ok: true }));
 
-  // Development storage driver serves files from disk; production uses E2E Object Storage URLs.
+  // Development storage serves files from disk; production uses Supabase Storage URLs.
   if (env.STORAGE_DRIVER === "local") {
     app.use("/uploads", express.static(UPLOAD_DIR, { immutable: true, maxAge: isProd ? "365d" : 0, fallthrough: false }));
   }

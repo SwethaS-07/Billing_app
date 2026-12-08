@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Drawer } from "@/components/ui/Drawer";
 import { Icon } from "@/components/ui/Icon";
 import { Price } from "@/components/product/Price";
+import { ProductImage } from "@/components/product/ProductImage";
 import { cart, cartCount, cartTotal, closePanel, useCart } from "@/lib/store";
 import styles from "./BagDrawer.module.css";
 
@@ -45,7 +45,7 @@ export default function BagDrawer({ open }: { open: boolean }) {
           {lines.map((l) => (
             <li key={l.slug} className={styles.line}>
               <Link href={`/products/${l.slug}`} onClick={closePanel} className={styles.thumb}>
-                <Image src={l.image} alt="" fill sizes="96px" />
+                <ProductImage src={l.image} alt="" fill sizes="96px" />
               </Link>
               <div className={styles.info}>
                 <Link href={`/products/${l.slug}`} onClick={closePanel} className={styles.name}>

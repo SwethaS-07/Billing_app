@@ -19,6 +19,10 @@ npm run dev                  # http://localhost:3000
 npm run build && npm start   # production
 ```
 
+For optimized remote images, set `SUPABASE_PUBLIC_URL` to the exact public base URL
+of the `product-image` bucket. Keep existing `MEDIA_URLS` entries; the Next.js image
+allowlist includes both sources.
+
 Without `API_URL` the store runs on the sample catalog in `src/lib/data/catalog.ts`.
 With `API_URL` set, `src/lib/catalog.ts` fetches `GET /collections` and `GET /products` from the Node/Sequelize backend (ISR, revalidated every `CATALOG_REVALIDATE` seconds). Response shapes are defined in `src/lib/types.ts`.
 

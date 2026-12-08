@@ -145,6 +145,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(12),
                                 child: Table(
+                                  columnWidths: const {
+                                    0: FlexColumnWidth(1.8),
+                                    1: FlexColumnWidth(1),
+                                    2: FlexColumnWidth(1),
+                                  },
                                   border: const TableBorder(
                                     horizontalInside: BorderSide(
                                       color: borderColor,
@@ -521,56 +526,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Product image (if available)
-            if (item.product.imageUrl != null &&
-                item.product.imageUrl!.isNotEmpty)
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey[300]!),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    item.product.imageUrl!,
-                    fit: BoxFit.cover,
-                    width: 40,
-                    height: 40,
-                    errorBuilder: (_, __, ___) => const Icon(
-                      Icons.image_not_supported,
-                      size: 20,
-                      color: Colors.grey,
-                    ),
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return const SizedBox(
-                        width: 40,
-                        height: 40,
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              )
-            else
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(Icons.image, size: 20, color: Colors.grey),
-              ),
-            const SizedBox(width: 10),
+            _buildProductImage(item.product.imageUrl),
+            const SizedBox(width: 6),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -582,7 +539,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (hasOverride)
@@ -598,13 +555,69 @@ class _CheckoutPageState extends State<CheckoutPage> {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.edit, size: 20, color: Colors.blue),
+              icon: const Icon(Icons.edit, size: 18, color: Colors.blue),
               tooltip: 'Edit price for this checkout',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
               onPressed: () => _editPriceDialog(context, item),
             ),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildProductImage(String? source) {
+    final imageUrl = source?.trim() ?? '';
+    final isNetworkImage =
+        imageUrl.startsWith('http://') || imageUrl.startsWith('https://');
+
+    Widget image;
+    if (imageUrl.isEmpty) {
+      image = Icon(Icons.image_outlined, size: 18, color: Colors.grey[400]);
+    } else if (isNetworkImage) {
+      image = Image.network(
+        imageUrl,
+        fit: BoxFit.cover,
+        width: 32,
+        height: 32,
+        errorBuilder: (_, _, _) =>
+            Icon(Icons.image_outlined, size: 18, color: Colors.grey[400]),
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return const Center(
+            child: SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.grey,
+              ),
+            ),
+          );
+        },
+      );
+    } else {
+      image = Image.asset(
+        imageUrl,
+        fit: BoxFit.cover,
+        width: 32,
+        height: 32,
+        errorBuilder: (_, _, _) =>
+            Icon(Icons.image_outlined, size: 18, color: Colors.grey[400]),
+      );
+    }
+
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey[300]!),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: image,
     );
   }
 

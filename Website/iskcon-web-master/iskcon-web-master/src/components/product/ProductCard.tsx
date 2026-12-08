@@ -1,6 +1,7 @@
-import Image from "next/image";
+
 import Link from "next/link";
 import { Price } from "@/components/product/Price";
+import { ProductImage } from "@/components/product/ProductImage";
 import { focal } from "@/lib/image";
 import type { Product } from "@/lib/types";
 import styles from "./ProductCard.module.css";
@@ -13,13 +14,19 @@ type Props = {
   eager?: boolean;
 };
 
-export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw", headingLevel: H = "h3", eager = false }: Props) {
+export function ProductCard({
+  product,
+  sizes = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw",
+  headingLevel: H = "h3",
+  eager = false,
+}: Props) {
   const image = product.images[0];
+
   return (
     <article className={styles.card}>
       <Link href={`/products/${product.slug}`} className={styles.link}>
         <div className={styles.media}>
-          <Image
+          <ProductImage
             src={image.src}
             alt={image.alt}
             fill
@@ -30,10 +37,14 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, (min-w
             style={focal(image)}
           />
         </div>
+
         <div className={styles.meta}>
           {(product.isNew || !product.inStock) && (
-            <p className={styles.label}>{product.inStock ? "New" : "Sold Out"}</p>
+            <p className={styles.label}>
+              {product.inStock ? "New" : "Sold Out"}
+            </p>
           )}
+
           <H className={styles.name}>{product.name}</H>
           <Price inr={product.price} className={styles.price} />
         </div>

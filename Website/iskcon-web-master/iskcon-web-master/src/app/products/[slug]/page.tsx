@@ -1,10 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/layout/PageHeader";
 import { AddToBag } from "@/components/product/AddToBag";
 import { Price } from "@/components/product/Price";
 import { ProductCard } from "@/components/product/ProductCard";
+import { ProductImage } from "@/components/product/ProductImage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Icon } from "@/components/ui/Icon";
 import { Rail } from "@/components/ui/Rail";
@@ -46,7 +46,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         <div className={styles.gallery} aria-label={`${product.name} images`}>
           {product.images.map((img, i) => (
             <figure key={img.src + i} className={styles.figure}>
-              <Image
+              <ProductImage
                 src={img.src}
                 alt={img.alt}
                 fill

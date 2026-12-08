@@ -6,7 +6,7 @@
  *   npm run seed -- --reset # wipe catalog/content tables first (keeps users)
  *
  * Images are read from the website's /public folder and uploaded through the configured storage
- * driver (local disk or E2E Object Storage), so seeded media behaves exactly like admin uploads.
+ * driver (local disk or Supabase Storage), so seeded media behaves exactly like admin uploads.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";

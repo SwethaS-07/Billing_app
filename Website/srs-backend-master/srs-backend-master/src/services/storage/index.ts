@@ -9,5 +9,5 @@ export interface StorageDriver {
   remove(key: string): Promise<void>;
 }
 
-/** E2E Object Storage (S3 API) in production; local disk for development. */
+/** Supabase Storage (S3 API) in production; local disk for development. */
 export const storage: StorageDriver = env.STORAGE_DRIVER === "s3" ? s3Storage() : localStorage();

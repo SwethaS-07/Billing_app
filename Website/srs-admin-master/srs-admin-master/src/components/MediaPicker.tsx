@@ -24,13 +24,23 @@ export function useMediaItem(id: number | null | undefined) {
   });
 }
 
+type MediaUploadBatch = {
+  uploaded: Media[];
+  failed: { fileName: string; message: string }[];
+};
+
 export function useUpload() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (files: File[]) => {
       const form = new FormData();
       files.forEach((f) => form.append("files", f));
-      return (await api.post<Media[]>("/media", form)).data;
+      const data = (
+        await api.post<Media[] | MediaUploadBatch>("/media", form)
+      ).data;
+      return Array.isArray(data)
+        ? { uploaded: data, failed: [] }
+        : data;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["media"] }),
   });
@@ -92,12 +102,23 @@ export function MediaLibraryModal({ open, multiple = false, onClose, onSelect }:
             // antd calls this once per file; upload the whole batch on the first call only
             if (files.indexOf(_file) !== 0) return false;
             upload.mutate(files as File[], {
-              onSuccess: (created) => {
-                message.success(`${created.length} image(s) uploaded`);
+              onSuccess: ({ uploaded, failed }) => {
+                if (failed.length) {
+                  const failures = failed
+                    .map((item) => item.fileName)
+                    .join(", ");
+                  message.warning(
+                    `${uploaded.length} uploaded; ${failed.length} failed: ${failures}`,
+                    8,
+                  );
+                } else {
+                  message.success(`${uploaded.length} image(s) uploaded`);
+                }
+                if (!uploaded.length) return;
                 if (!multiple) {
-                  onSelect([created[0]]);
+                  onSelect([uploaded[0]]);
                   close();
-                } else setPicked((p) => [...p, ...created]);
+                } else setPicked((p) => [...p, ...uploaded]);
               },
               onError: (e) => message.error(errorMessage(e)),
             });

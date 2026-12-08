@@ -62,7 +62,10 @@ void main() {
           'inStock': true,
           'showInApp': true,
           'images': [
-            {'src': 'http://localhost:4000/cake.webp'},
+            {
+              'src':
+                  'https://project.supabase.co/storage/v1/object/public/product-image/cake.webp',
+            },
           ],
         },
       ],
@@ -112,7 +115,7 @@ void main() {
     expect(products.single.inStock, isTrue);
     expect(
       products.single.imageUrl,
-      ApiConfig.resolveMediaUrl('http://localhost:4000/cake.webp'),
+      'https://project.supabase.co/storage/v1/object/public/product-image/cake.webp',
     );
     expect(collections.single.slug, 'cake');
     expect(collections.single.name, 'Cakes');

@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { ProductGrid } from "@/components/product/ProductGrid";
+import { ProductImage } from "@/components/product/ProductImage";
 import { Drawer } from "@/components/ui/Drawer";
 import { Icon } from "@/components/ui/Icon";
 import { formatPrice } from "@/lib/currency";
@@ -143,7 +143,7 @@ export function ProductListing({ products, brands = [] }: ListingProps) {
                 onClick={() => toggleBrand(b.slug)}
               >
                 <span className={styles.brandMedia}>
-                  <Image src={b.image.src} alt="" fill sizes="(min-width: 1024px) 12vw, 36vw" quality={60} style={focal(b.image)} />
+                  <ProductImage src={b.image.src} alt="" fill sizes="(min-width: 1024px) 12vw, 36vw" style={focal(b.image)} />
                 </span>
                 <span className={styles.brandName}>{b.name}</span>
               </button>

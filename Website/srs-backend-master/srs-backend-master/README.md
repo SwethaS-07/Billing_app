@@ -55,9 +55,16 @@ rejected.
 
 ## Media storage
 
-`STORAGE_DRIVER=s3` uses E2E Networks Object Storage through the S3 API (path-style, `public-read`, immutable cache headers).
+`STORAGE_DRIVER` is required. Use `local` only for explicit local development; production refuses
+anything except `s3`. `STORAGE_DRIVER=s3` uses the existing Supabase Storage S3-compatible driver
+and the public `product-image` bucket.
+Set `S3_ENDPOINT` to `https://<project-ref>.supabase.co/storage/v1/s3`, `S3_BUCKET=product-image`,
+`S3_REGION` to the Supabase project region, and `S3_PUBLIC_URL` to
+`https://<project-ref>.supabase.co/storage/v1/object/public/product-image`. The public URL must be HTTPS;
+Supabase bucket visibility controls public reads (the S3 driver does not send an ACL).
 Uploads are rotated per EXIF, capped at 2400 px and converted to WebP before upload; only the URL and metadata go to the database.
-`STORAGE_DRIVER=local` writes to `./uploads` (served at `/uploads`) for development.
+`STORAGE_DRIVER=local` writes to `./uploads` (served at `/uploads`) for development. Set
+`LOCAL_PUBLIC_URL` explicitly when exposing those development uploads to another device or service.
 
 ## Website refresh
 
